@@ -1,5 +1,5 @@
 """
-합성(데모) 스냅샷 생성기 — 실데이터와 같은 스키마(데이터 계약 v3, investment_product · expense_item · payment_method 포함)
+합성(데모) 스냅샷 생성기 — 실데이터와 같은 스키마(데이터 계약 v3, investment_product · expense_item · payment_method · ledger_daily · expense_daily 포함)
 
 용도
   - 개발 중 화면 확인 (실제 금액이 코드·로그·스크린샷에 남지 않게)
@@ -219,6 +219,68 @@ def gen_expense_items(rng: random.Random, ledger: list[dict]) -> list[dict]:
     ]
 
 
+def gen_daily(rng: random.Random, ledger: list[dict], expense_item: list[dict]) -> tuple[list[dict], list[dict]]:
+    """일별 수입·지출(ledger_daily)과 일 × 항목 지출(expense_daily)
+    - expense_daily 는 expense_item(월 × 항목)을 날짜로 나눈 것 → 날짜 합계 = ledger_daily.expense, 월 합계 = 가계부 지출 (원 단위)
+    - 급여는 25일(주말이면 앞 금요일), 상여금은 10일, 금융수입은 여러 날에 소액, 기타수입은 하루
+    - 자주 쓰는 분류(식비·카페·교통)는 여러 날에 나뉘고, 결혼 같은 목돈·환불은 하루에 몰림
+    """
+    import calendar as _cal
+
+    def split(total: int, n: int) -> list[int]:
+        ws = [rng.expovariate(1.0) for _ in range(n)]
+        parts = [round_to(total * w / sum(ws), 10) for w in ws]
+        parts[-1] = total - sum(parts[:-1])
+        return parts
+
+    def ndays(ym: str) -> int:
+        return _cal.monthrange(int(ym[:4]), int(ym[5:]))[1]
+
+    income: dict[tuple[str, str], int] = {}
+    for r in ledger:
+        if r["kind"] != "income":
+            continue
+        ym, owner, amt = r["ym"], r["owner"], int(r["amount"])
+        y, m, n = int(ym[:4]), int(ym[5:]), ndays(ym)
+        if r["category"] == "급여":
+            d = 25
+            while _cal.weekday(y, m, d) >= 5:
+                d -= 1
+            parts = [(d, amt)]
+        elif r["category"] == "상여금":
+            parts = [(10, amt)]
+        elif r["category"] == "금융수입":
+            days = sorted(rng.sample(range(1, n + 1), min(n, rng.randint(12, 22))))
+            parts = list(zip(days, split(amt, len(days))))
+        else:
+            parts = [(rng.randint(1, n), amt)]
+        for d, a in parts:
+            k = (f"{ym}-{d:02d}", owner)
+            income[k] = income.get(k, 0) + a
+
+    spread = {"식비": 3, "카페/간식": 3, "교통": 3, "생활": 2, "온라인쇼핑": 1}  # 항목 하나를 나눌 날 수 (최대)
+    items: dict[tuple, int] = {}
+    for r in expense_item:
+        ym, n = r["ym"], ndays(r["ym"])
+        k = 1 if r["amount"] < 0 or r["main"] == "결혼" else rng.randint(1, spread.get(r["main"], 1))
+        days = sorted(rng.sample(range(1, n + 1), k))
+        for d, a in zip(days, split(int(r["amount"]), k)):
+            key = (f"{ym}-{d:02d}", r["owner"], r["main"], r["sub"], r["item"])
+            items[key] = items.get(key, 0) + a
+    expense_daily = [
+        {"date": k[0], "owner": k[1], "main": k[2], "sub": k[3], "item": k[4], "amount": v}
+        for k, v in sorted(items.items()) if v != 0
+    ]
+    expense: dict[tuple[str, str], int] = {}
+    for x in expense_daily:
+        expense[(x["date"], x["owner"])] = expense.get((x["date"], x["owner"]), 0) + x["amount"]
+    ledger_daily = [
+        {"date": k[0], "owner": k[1], "income": income.get(k, 0), "expense": expense.get(k, 0)}
+        for k in sorted(set(income) | set(expense)) if income.get(k, 0) or expense.get(k, 0)
+    ]
+    return ledger_daily, expense_daily
+
+
 # 데모 결제수단 (합성 이름) — owner: [(이름, 그룹, 신용·체크 안에서의 비중)]
 DEMO_CARDS = {
     "bbang": {"Credit": [("A카드 (신용)", 0.6), ("F카드 (가족)", 0.25), ("B카드 (신용)", 0.15)], "Debit": [("C은행 체크카드", 1.0)]},
@@ -400,6 +462,8 @@ def main() -> None:
     snapshot["payment_method"], snapshot["payment_method_expense"] = gen_payment_methods(
         random.Random(a.seed + 303), snapshot["ledger"], snapshot["year_end_monthly"]
     )
+    # 일별 수입·지출 (달력) — 별도 난수 (기존 섹션 값은 그대로)
+    snapshot["ledger_daily"], snapshot["expense_daily"] = gen_daily(random.Random(a.seed + 404), snapshot["ledger"], snapshot["expense_item"])
 
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(snapshot, ensure_ascii=False, indent=1), encoding="utf-8")

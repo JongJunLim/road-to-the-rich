@@ -20,6 +20,7 @@ import {
   type ExpenseLevel,
   type SpendAlert,
 } from "@/lib/expense";
+import { adjacentMonth, dailyFirstDate, dayItems, monthCalendar } from "@/lib/calendar";
 import { formatCompactKRW, formatMonthLong, formatPct } from "@/lib/format";
 import AppNav from "../AppNav";
 import ChartCard, { LegendItem } from "../ChartCard";
@@ -31,6 +32,7 @@ import ExpenseWaterfall, { expenseWaterfallZoomed } from "../charts/ExpenseWater
 import ExpenseHeatmap from "../charts/ExpenseHeatmap";
 import MainFilter from "./MainFilter";
 import TopTable from "./TopTable";
+import ExpenseCalendar from "./ExpenseCalendar";
 
 function useIsMobile() {
   const [mobile, setMobile] = useState(false);
@@ -42,6 +44,19 @@ function useIsMobile() {
     return () => mq.removeEventListener("change", update);
   }, []);
   return mobile;
+}
+
+/** 지출 추이와 달력을 나란히 놓는 넓은 화면 (Tailwind xl) */
+function useIsWide() {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1280px)");
+    const update = () => setWide(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  return wide;
 }
 
 const TOP_DEFAULT = 10;
@@ -79,6 +94,7 @@ export default function ExpenseDashboard({
 
   const tokens = useThemeTokens();
   const mobile = useIsMobile();
+  const wide = useIsWide();
   const ownerLabel = (id: string) => snapshot.owners.find((o) => o.id === id)?.label ?? id;
 
   /* ---------- Drill down ---------- */
@@ -127,6 +143,17 @@ export default function ExpenseDashboard({
       ? `${late.map(([o, m]) => `${ownerLabel(o)} 데이터는 ${formatMonthLong(m)}부터`).join(", ")} 포함돼요. 그 전 추이는 나머지 사람만 반영됩니다.`
       : null;
   }, [rows, owner, trendKey, ym]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* ---------- 1-2. 일별 달력 ---------- */
+  const daily = useMemo(() => snapshot.ledger_daily ?? [], [snapshot]);
+  const dailyItems = useMemo(() => snapshot.expense_daily ?? [], [snapshot]);
+  const calendar = useMemo(() => monthCalendar(daily, ym, owner, dailyItems, mainsPicked), [daily, ym, owner, dailyItems, mainsPicked]);
+  const firstDaily = useMemo(() => dailyFirstDate(daily), [daily]);
+  const [calDate, setCalDate] = useState<string | null>(null);
+  const selDate = calDate?.startsWith(ym) ? calDate : null; // 달이 바뀌면 자동으로 닫힘
+  const dayLines = useMemo(() => (selDate ? dayItems(dailyItems, selDate, owner, mainsPicked) : []), [dailyItems, selDate, owner, mainsPicked]);
+  const prevCal = adjacentMonth(months, ym, -1);
+  const nextCal = adjacentMonth(months, ym, 1);
 
   /* ---------- 2. 증감 분해 ---------- */
   const breakdown = useMemo(() => changeBreakdown(rows, ym, owner, mobile ? 4 : 6), [rows, ym, owner, mobile]);
@@ -237,6 +264,10 @@ export default function ExpenseDashboard({
                 <li>트리맵·증감 분해·히트맵·표를 누르면 그 분류로 Drill down 되어 중분류·항목 표가 좁혀집니다. 다시 누르거나 ✕로 해제합니다.</li>
                 <li>같은 달 환불이 구매보다 크면 음수(−)로 표시되고, 트리맵에서는 빠집니다.</li>
                 <li>2025년 1월 이전은 분류·항목 구분 없이 월 합계만 적재되어 있어 구성·순위 분석이 제한됩니다.</li>
+                <li>
+                  일별 달력: 뱅크샐러드 달력과 같은 기준(이체 제외)의 수입·지출입니다. 일요일에 시작하고, 줄 위의 W 번호는 ISO 주차(그 줄 월요일 기준)입니다. 주간 합계는 그 달 날짜만 더합니다.
+                  칸 색이 진할수록 그날 지출이 크고, 날짜를 누르면 그날 지출 상세(누르면 Drill down)가 펼쳐집니다. 지출 추이의 대분류 필터를 고르면 달력도 그 대분류 지출만 보여줍니다(수입 제외).
+                </li>
                 <li>전월·전년 동월 대비는 두 달 모두 데이터가 있는 사람끼리만 비교합니다. 비교 달에 없던 분류는 &lsquo;신규&rsquo;입니다.</li>
                 <li>색: 지출이 늘면 빨강, 줄면 파랑. 트리맵·히트맵은 진한 빨강일수록 지출이 큽니다.</li>
               </ul>
@@ -343,11 +374,11 @@ export default function ExpenseDashboard({
         )}
       </section>
 
-      {/* ---------- 1. 지출 추이 ---------- */}
+      {/* ---------- 1. 지출 추이 | 일별 달력 (넓은 화면에서 반반) ---------- */}
+      <div className={`mt-3 grid grid-cols-1 gap-3 ${daily.length ? "xl:grid-cols-2" : ""}`}>
       <ChartCard
         title="지출 추이"
         subtitle={`${formatMonthLong(trendMonths[0])} – ${formatMonthLong(ym)} · ${mainsPicked.length ? `대분류 ${mainsPicked.length}개` : "전체 대분류"}`}
-        className="mt-3"
         months={trendMonths}
         table={[{ label: "지출", values: trend }]}
         controls={
@@ -394,8 +425,29 @@ export default function ExpenseDashboard({
         }
       >
         {joinNote && <p className="mb-1 mt-1 text-[11px] text-ink-3">※ {joinNote}</p>}
-        <ExpenseTrendChart tokens={tokens} months={trendMonths} values={trend} height={mobile ? 260 : 300} />
+        <ExpenseTrendChart tokens={tokens} months={trendMonths} values={trend} height={mobile ? 260 : wide && daily.length ? calendar.weeks.length * 85 + 35 + (selDate ? 62 + Math.min(Math.max(dayLines.length, 1), 7.5) * 31 : 0) : 300} />
       </ChartCard>
+      {daily.length > 0 && (
+        <ExpenseCalendar
+          model={calendar}
+          compact={mobile}
+          firstDate={firstDaily}
+          mains={mainsPicked}
+          hasDetail={dailyItems.length > 0}
+          selected={selDate}
+          onSelect={setCalDate}
+          lines={dayLines}
+          ownerLabel={ownerLabel}
+          showOwner={owner === "all"}
+          onPrev={prevCal ? () => setYm(prevCal) : null}
+          onNext={nextCal ? () => setYm(nextCal) : null}
+          onPickLine={(l) => {
+            drillTo(l.main, l.sub);
+            scrollToTables();
+          }}
+        />
+      )}
+      </div>
 
       {/* ---------- 2. 증감 분해 | 3. 구성 비율 ---------- */}
       <div className="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-2">

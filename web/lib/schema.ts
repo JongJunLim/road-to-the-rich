@@ -7,6 +7,8 @@
  * v3 추가: Investment 화면용 investment_product (월 × owner × 종목) — 선택 항목이라 버전 번호는 유지
  * v3 추가: Expense Analysis 화면용 expense_item (월 × owner × 대분류 × 중분류 × 항목) — 선택 항목
  * v3 추가: Data Guide 화면용 payment_method · payment_method_expense (결제수단 매핑 현황·지출) — 선택 항목
+ * v3 추가: Expense Analysis 달력용 ledger_daily (일 × owner 수입·지출, 2025-02 부터) — 선택 항목
+ *          · expense_daily (일 × owner × 대분류 × 중분류 × 항목 지출) — 달력 대분류 필터·날짜 펼치기용, 선택 항목
  *
  * - 생성: pipeline/export_snapshot.py (실데이터), pipeline/generate_demo.py (데모)
  * - 모든 금액은 원 단위 정수, 월은 'YYYY-MM'
@@ -52,6 +54,24 @@ export interface ExpenseItemRow {
   sub: string; // category_sub (빈 값은 '미분류')
   item: string; // description (빈 값은 '(내용 없음)')
   amount: number; // 양수 = 지출, 같은 달 환불이 더 크면 음수
+}
+
+/** Expense Analysis 달력 — 일 × owner 수입·지출 (이체 제외, 월 합계 = 화면 1 수입·지출) */
+export interface LedgerDailyRow {
+  date: string; // 'YYYY-MM-DD'
+  owner: OwnerId;
+  income: number;
+  expense: number; // 환불이 더 큰 날은 음수
+}
+
+/** Expense Analysis 달력 상세 — 일 × owner × 대분류 × 중분류 × 항목 지출 순액 (날짜 × owner 합계 = ledger_daily.expense) */
+export interface ExpenseDailyRow {
+  date: string; // 'YYYY-MM-DD'
+  owner: OwnerId;
+  main: string;
+  sub: string;
+  item: string;
+  amount: number; // 같은 날 환불이 더 크면 음수
 }
 
 /** 결제수단 그룹 — BigQuery 매핑 테이블 payment_method_map 기준, 표에 없으면 Unmapped */
@@ -130,6 +150,8 @@ export interface Snapshot {
   expense_item?: ExpenseItemRow[];
   payment_method?: PaymentMethodRow[];
   payment_method_expense?: PaymentExpenseRow[];
+  ledger_daily?: LedgerDailyRow[];
+  expense_daily?: ExpenseDailyRow[];
 }
 
 /** 런타임 최소 검증 — 계약이 깨진 JSON이 화면까지 가지 않게 */
@@ -155,6 +177,8 @@ export function assertSnapshot(x: unknown): asserts x is Snapshot {
     "expense_item",
     "payment_method",
     "payment_method_expense",
+    "ledger_daily",
+    "expense_daily",
   ] as const) {
     if (s[key] !== undefined && !Array.isArray(s[key])) throw new Error(`snapshot: '${key}' 는 배열이어야 합니다.`);
   }
@@ -190,4 +214,12 @@ export function assertSnapshot(x: unknown): asserts x is Snapshot {
     (r) => !/^\d{4}-\d{2}$/.test(r.ym ?? "") || !r.pm || !PAYMENT_GROUPS.includes(r.group) || typeof r.amount !== "number",
   );
   if (badPe) throw new Error(`snapshot: 잘못된 payment_method_expense 행 ${JSON.stringify(badPe)}`);
+  const badLd = (s.ledger_daily ?? []).find(
+    (r) => !/^\d{4}-\d{2}-\d{2}$/.test(r.date ?? "") || typeof r.income !== "number" || typeof r.expense !== "number",
+  );
+  if (badLd) throw new Error(`snapshot: 잘못된 ledger_daily 행 ${JSON.stringify(badLd)}`);
+  const badEd = (s.expense_daily ?? []).find(
+    (r) => !/^\d{4}-\d{2}-\d{2}$/.test(r.date ?? "") || !r.main || !r.sub || !r.item || typeof r.amount !== "number",
+  );
+  if (badEd) throw new Error(`snapshot: 잘못된 expense_daily 행 ${JSON.stringify(badEd)}`);
 }

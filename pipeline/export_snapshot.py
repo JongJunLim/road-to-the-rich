@@ -3,6 +3,7 @@ BigQuery 마트 → snapshot JSON 내보내기 (Road To The Rich 웹앱용 데�
 
 v3: 화면 2(Year End Tax Settlement)용 year_end_monthly / year_end_annual 섹션 추가
     + Investment 화면용 investment_product (월 × owner × 종목) — 선택 섹션이라 버전은 그대로 3
+    + Expense Analysis 달력용 ledger_daily (일 × owner 수입·지출) · expense_daily (일 × 항목 지출) — 선택 섹션
 
 실행
   pip install -r requirements.txt
@@ -22,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -86,6 +88,10 @@ SECTIONS = {
     # Data Guide 화면 — 결제수단 매핑 현황 · 결제수단별 지출 (그룹은 BigQuery 매핑 테이블 payment_method_map)
     "payment_method":   ("payment_method.sql",     ["n", "n_expense"], False),
     "payment_method_expense": ("payment_method_expense.sql", ["amount"], False),
+    # Expense Analysis 달력 — 일 × owner 수입·지출 (2025-02 부터, 비어 있어도 다른 화면 갱신은 막지 않음)
+    "ledger_daily":     ("ledger_daily.sql",       ["income", "expense"], False),
+    # 달력 상세 — 일 × owner × 대분류 × 중분류 × 항목 지출 (대분류 필터 · 날짜별 지출 펼치기)
+    "expense_daily":    ("expense_daily.sql",      ["amount"], False),
 }
 
 PM_GROUPS = {"Account", "Debit", "Credit", "Cash", "Etc", "Unmapped"}
@@ -183,6 +189,15 @@ def validate_rows(name: str, rows: list[dict]) -> None:
         bad = [r for r in rows if not all(str(r.get(k) or "").strip() for k in ("main", "sub", "item"))]
         if bad:
             raise RuntimeError(f"expense_item: 분류·항목이 빈 행 {bad[:3]}")
+    if name == "expense_daily":
+        bad = [r for r in rows if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r.get("date") or ""))
+               or not all(str(r.get(k) or "").strip() for k in ("main", "sub", "item"))]
+        if bad:
+            raise RuntimeError(f"expense_daily: 날짜 형식이 아니거나 분류·항목이 빈 행 {bad[:3]}")
+    if name == "ledger_daily":
+        bad = [r for r in rows if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r.get("date") or ""))]
+        if bad:
+            raise RuntimeError(f"ledger_daily: 날짜 형식(YYYY-MM-DD)이 아닌 행 {bad[:3]}")
     if name == "year_end_monthly":
         bad = {r["metric"] for r in rows} - YEAR_END_METRICS
         if bad:
