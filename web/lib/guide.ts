@@ -233,12 +233,13 @@ export function qualityChecks(s: Snapshot, today: string, demo = false): Quality
       ["investment_product", "Investment 종목별"],
       ["expense_item", "Expense Analysis 항목별 지출"],
       ["payment_method", "Data Guide 결제수단"],
+      ["asset_class", "Road To The Rich 자산 구성"],
     ] as const
   ).filter(([k]) => !s[k]);
   out.push(
     missing.length
       ? { key: "sections", level: "warn", title: `스냅샷에 없는 데이터 ${missing.length}개`, detail: `${missing.map((m) => m[1]).join(", ")} — 새 버전 rttr-publish 를 배포·실행하세요.` }
-      : { key: "sections", level: "ok", title: "모든 화면의 데이터가 스냅샷에 있어요", detail: "화면 4개 + Data Guide" },
+      : { key: "sections", level: "ok", title: "모든 화면의 데이터가 스냅샷에 있어요", detail: "화면 6개 + Data Guide" },
   );
 
   const pm = s.payment_method ?? [];
@@ -248,6 +249,23 @@ export function qualityChecks(s: Snapshot, today: string, demo = false): Quality
       un.length
         ? { key: "unmapped", level: "warn", title: `매핑되지 않은 결제수단 ${un.length}개`, detail: `${un.join(", ")} — 매핑 테이블에 추가하세요 (③ 안내).` }
         : { key: "unmapped", level: "ok", title: "모든 결제수단이 매핑되어 있어요", detail: `${new Set(pm.map((r) => r.pm)).size}개 결제수단` },
+    );
+  }
+
+  const ac = s.asset_class ?? [];
+  if (ac.length) {
+    const last = maxOf(ac.map((r) => r.ym))!;
+    const un = ac.filter((r) => r.ym === last && r.asset_class === "Unmapped");
+    const amt = un.reduce((a, r) => a + r.amount, 0);
+    out.push(
+      un.length
+        ? {
+            key: "asset_unmapped",
+            level: "warn",
+            title: `${Number(last.slice(5))}월 자산 중 분류되지 않은 금액 ${Math.round(amt).toLocaleString("ko-KR")}원`,
+            detail: "BigQuery banksalad_prd.asset_class_map 에 규칙을 추가하고 rttr-publish 를 실행하세요 (pipeline/sql/setup/asset_class_map.sql 예시).",
+          }
+        : { key: "asset_unmapped", level: "ok", title: "모든 자산이 분류되어 있어요", detail: `${Number(last.slice(5))}월 자산 분류 ${new Set(ac.filter((r) => r.ym === last).map((r) => r.asset_class)).size}개` },
     );
   }
 

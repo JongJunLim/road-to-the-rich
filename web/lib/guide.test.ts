@@ -99,6 +99,11 @@ test("품질 체크: 섹션 누락·Unmapped·미분류·갱신 지연", () => {
       { ym: "2026-10", owner: "bbang", main: "미분류", sub: "미분류", item: "x", amount: 5000 },
       { ym: "2026-10", owner: "bbang", main: "쇼핑", sub: "의류", item: "반품", amount: -100 },
     ],
+    asset_class: [
+      { ym: "2026-10", owner: "bbang", asset_class: "입출금", amount: 1000 },
+      { ym: "2026-10", owner: "bbang", asset_class: "Unmapped", amount: 250 },
+      { ym: "2026-09", owner: "bbang", asset_class: "Unmapped", amount: 999 },
+    ],
   } as Snapshot;
   const c2 = qualityChecks(full, "2027-01-20");
   assert.equal(c2.find((c) => c.key === "stale")!.level, "warn");
@@ -106,6 +111,10 @@ test("품질 체크: 섹션 누락·Unmapped·미분류·갱신 지연", () => {
   assert.equal(c2.find((c) => c.key === "unmapped")!.level, "warn");
   assert.match(c2.find((c) => c.key === "uncategorized")!.title, /1건/);
   assert.match(c2.find((c) => c.key === "refund")!.title, /1개/);
+  const au = c2.find((c) => c.key === "asset_unmapped")!; // 자산 분류: 최근 달만 봄
+  assert.equal(au.level, "warn");
+  assert.match(au.title, /10월 .* 250원/);
+  assert.equal(c1.find((c) => c.key === "asset_unmapped"), undefined); // 섹션 없으면 체크 없음
 });
 
 console.log(`  ${passed}개 통과\n`);

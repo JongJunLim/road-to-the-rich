@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as echarts from "echarts/core";
-import { BarChart, HeatmapChart, LineChart, ScatterChart, TreemapChart } from "echarts/charts";
+import { BarChart, HeatmapChart, LineChart, PieChart, ScatterChart, TreemapChart } from "echarts/charts";
 import {
   GridComponent,
   MarkLineComponent,
@@ -21,6 +21,7 @@ echarts.use([
   TreemapChart, // Investment 화면 종목 구성
   BarChart, // Investment 화면 변동 분해 · 평가손익, Expense 증감 분해
   HeatmapChart, // Expense 화면 대분류 × 월
+  PieChart, // Road To The Rich 자산 구성 도넛 (v2.5)
   VisualMapComponent, // 히트맵 색 눈금
   GridComponent,
   TooltipComponent,

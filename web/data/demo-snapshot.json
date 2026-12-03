@@ -1,7 +1,7 @@
 {
  "version": 3,
  "source": "demo",
- "generated_at": "2026-12-01T18:45:54+09:00",
+ "generated_at": "2026-12-03T19:02:00+09:00",
  "data_updated_at": "2026-09-01T09:00:00",
  "owners": [
   {
@@ -49482,6 +49482,1250 @@
    "sub": "카페",
    "item": "저가 커피",
    "amount": 15220
+  }
+ ],
+ "asset_class": [
+  {
+   "ym": "2024-10",
+   "owner": "bbang",
+   "asset_class": "분류 전",
+   "amount": 63838443
+  },
+  {
+   "ym": "2024-10",
+   "owner": "bbyak",
+   "asset_class": "분류 전",
+   "amount": 42052718
+  },
+  {
+   "ym": "2024-11",
+   "owner": "bbang",
+   "asset_class": "분류 전",
+   "amount": 66034989
+  },
+  {
+   "ym": "2024-11",
+   "owner": "bbyak",
+   "asset_class": "분류 전",
+   "amount": 43268467
+  },
+  {
+   "ym": "2024-12",
+   "owner": "bbang",
+   "asset_class": "분류 전",
+   "amount": 66370253
+  },
+  {
+   "ym": "2024-12",
+   "owner": "bbyak",
+   "asset_class": "분류 전",
+   "amount": 44006822
+  },
+  {
+   "ym": "2025-01",
+   "owner": "bbang",
+   "asset_class": "분류 전",
+   "amount": 67595578
+  },
+  {
+   "ym": "2025-01",
+   "owner": "bbyak",
+   "asset_class": "분류 전",
+   "amount": 44483875
+  },
+  {
+   "ym": "2025-02",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 740920
+  },
+  {
+   "ym": "2025-02",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 41498696
+  },
+  {
+   "ym": "2025-02",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 23083080
+  },
+  {
+   "ym": "2025-02",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 4300000
+  },
+  {
+   "ym": "2025-02",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 178900
+  },
+  {
+   "ym": "2025-02",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 26018264
+  },
+  {
+   "ym": "2025-02",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 13528100
+  },
+  {
+   "ym": "2025-02",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 4400000
+  },
+  {
+   "ym": "2025-03",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 489020
+  },
+  {
+   "ym": "2025-03",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 41901168
+  },
+  {
+   "ym": "2025-03",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 24675980
+  },
+  {
+   "ym": "2025-03",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 4600000
+  },
+  {
+   "ym": "2025-03",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 562100
+  },
+  {
+   "ym": "2025-03",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 24952989
+  },
+  {
+   "ym": "2025-03",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 14093900
+  },
+  {
+   "ym": "2025-03",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 4700000
+  },
+  {
+   "ym": "2025-04",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 631260
+  },
+  {
+   "ym": "2025-04",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 42649040
+  },
+  {
+   "ym": "2025-04",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 24979740
+  },
+  {
+   "ym": "2025-04",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 4900000
+  },
+  {
+   "ym": "2025-04",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 580010
+  },
+  {
+   "ym": "2025-04",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 24338040
+  },
+  {
+   "ym": "2025-04",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 14553990
+  },
+  {
+   "ym": "2025-04",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 5000000
+  },
+  {
+   "ym": "2025-05",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 596730
+  },
+  {
+   "ym": "2025-05",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 42751930
+  },
+  {
+   "ym": "2025-05",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 25692270
+  },
+  {
+   "ym": "2025-05",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 5200000
+  },
+  {
+   "ym": "2025-05",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 441630
+  },
+  {
+   "ym": "2025-05",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 22991009
+  },
+  {
+   "ym": "2025-05",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 15395370
+  },
+  {
+   "ym": "2025-05",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 5300000
+  },
+  {
+   "ym": "2025-06",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 712390
+  },
+  {
+   "ym": "2025-06",
+   "owner": "bbang",
+   "asset_class": "부채",
+   "amount": 24000000
+  },
+  {
+   "ym": "2025-06",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 12746308
+  },
+  {
+   "ym": "2025-06",
+   "owner": "bbang",
+   "asset_class": "전세보증금",
+   "amount": 30000000
+  },
+  {
+   "ym": "2025-06",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 25870610
+  },
+  {
+   "ym": "2025-06",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 5500000
+  },
+  {
+   "ym": "2025-06",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 215210
+  },
+  {
+   "ym": "2025-06",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 22042916
+  },
+  {
+   "ym": "2025-06",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 16384790
+  },
+  {
+   "ym": "2025-06",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 5600000
+  },
+  {
+   "ym": "2025-07",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 650210
+  },
+  {
+   "ym": "2025-07",
+   "owner": "bbang",
+   "asset_class": "부채",
+   "amount": 24000000
+  },
+  {
+   "ym": "2025-07",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 13868968
+  },
+  {
+   "ym": "2025-07",
+   "owner": "bbang",
+   "asset_class": "전세보증금",
+   "amount": 30000000
+  },
+  {
+   "ym": "2025-07",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 26737790
+  },
+  {
+   "ym": "2025-07",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 5800000
+  },
+  {
+   "ym": "2025-07",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 545930
+  },
+  {
+   "ym": "2025-07",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 22214144
+  },
+  {
+   "ym": "2025-07",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 17181070
+  },
+  {
+   "ym": "2025-07",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 5900000
+  },
+  {
+   "ym": "2025-08",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 535250
+  },
+  {
+   "ym": "2025-08",
+   "owner": "bbang",
+   "asset_class": "부채",
+   "amount": 24000000
+  },
+  {
+   "ym": "2025-08",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 13934306
+  },
+  {
+   "ym": "2025-08",
+   "owner": "bbang",
+   "asset_class": "전세보증금",
+   "amount": 30000000
+  },
+  {
+   "ym": "2025-08",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 27798750
+  },
+  {
+   "ym": "2025-08",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 6100000
+  },
+  {
+   "ym": "2025-08",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 307000
+  },
+  {
+   "ym": "2025-08",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 22210765
+  },
+  {
+   "ym": "2025-08",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 18528000
+  },
+  {
+   "ym": "2025-08",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 6200000
+  },
+  {
+   "ym": "2025-09",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 1016700
+  },
+  {
+   "ym": "2025-09",
+   "owner": "bbang",
+   "asset_class": "부채",
+   "amount": 24000000
+  },
+  {
+   "ym": "2025-09",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 13984015
+  },
+  {
+   "ym": "2025-09",
+   "owner": "bbang",
+   "asset_class": "전세보증금",
+   "amount": 30000000
+  },
+  {
+   "ym": "2025-09",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 27402300
+  },
+  {
+   "ym": "2025-09",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 6400000
+  },
+  {
+   "ym": "2025-09",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 615540
+  },
+  {
+   "ym": "2025-09",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 21543867
+  },
+  {
+   "ym": "2025-09",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 19320460
+  },
+  {
+   "ym": "2025-09",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 6500000
+  },
+  {
+   "ym": "2025-10",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 897460
+  },
+  {
+   "ym": "2025-10",
+   "owner": "bbang",
+   "asset_class": "부채",
+   "amount": 24000000
+  },
+  {
+   "ym": "2025-10",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 13805663
+  },
+  {
+   "ym": "2025-10",
+   "owner": "bbang",
+   "asset_class": "전세보증금",
+   "amount": 30000000
+  },
+  {
+   "ym": "2025-10",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 28634540
+  },
+  {
+   "ym": "2025-10",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 6700000
+  },
+  {
+   "ym": "2025-10",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 275830
+  },
+  {
+   "ym": "2025-10",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 22233184
+  },
+  {
+   "ym": "2025-10",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 20564170
+  },
+  {
+   "ym": "2025-10",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 6800000
+  },
+  {
+   "ym": "2025-11",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 993390
+  },
+  {
+   "ym": "2025-11",
+   "owner": "bbang",
+   "asset_class": "부채",
+   "amount": 24000000
+  },
+  {
+   "ym": "2025-11",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 13193937
+  },
+  {
+   "ym": "2025-11",
+   "owner": "bbang",
+   "asset_class": "전세보증금",
+   "amount": 30000000
+  },
+  {
+   "ym": "2025-11",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 30257610
+  },
+  {
+   "ym": "2025-11",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 7000000
+  },
+  {
+   "ym": "2025-11",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 680230
+  },
+  {
+   "ym": "2025-11",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 21946939
+  },
+  {
+   "ym": "2025-11",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 21701770
+  },
+  {
+   "ym": "2025-11",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 7100000
+  },
+  {
+   "ym": "2025-12",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 1031440
+  },
+  {
+   "ym": "2025-12",
+   "owner": "bbang",
+   "asset_class": "부채",
+   "amount": 24000000
+  },
+  {
+   "ym": "2025-12",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 12717653
+  },
+  {
+   "ym": "2025-12",
+   "owner": "bbang",
+   "asset_class": "전세보증금",
+   "amount": 30000000
+  },
+  {
+   "ym": "2025-12",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 30669560
+  },
+  {
+   "ym": "2025-12",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 7300000
+  },
+  {
+   "ym": "2025-12",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 906860
+  },
+  {
+   "ym": "2025-12",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 21780658
+  },
+  {
+   "ym": "2025-12",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 22063140
+  },
+  {
+   "ym": "2025-12",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 7400000
+  },
+  {
+   "ym": "2026-01",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 1109110
+  },
+  {
+   "ym": "2026-01",
+   "owner": "bbang",
+   "asset_class": "부채",
+   "amount": 24000000
+  },
+  {
+   "ym": "2026-01",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 12269419
+  },
+  {
+   "ym": "2026-01",
+   "owner": "bbang",
+   "asset_class": "전세보증금",
+   "amount": 30000000
+  },
+  {
+   "ym": "2026-01",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 32120890
+  },
+  {
+   "ym": "2026-01",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 7600000
+  },
+  {
+   "ym": "2026-01",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 11610
+  },
+  {
+   "ym": "2026-01",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 45661456
+  },
+  {
+   "ym": "2026-01",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 331390
+  },
+  {
+   "ym": "2026-01",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 7700000
+  },
+  {
+   "ym": "2026-02",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 988170
+  },
+  {
+   "ym": "2026-02",
+   "owner": "bbang",
+   "asset_class": "부채",
+   "amount": 24000000
+  },
+  {
+   "ym": "2026-02",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 12252533
+  },
+  {
+   "ym": "2026-02",
+   "owner": "bbang",
+   "asset_class": "전세보증금",
+   "amount": 30000000
+  },
+  {
+   "ym": "2026-02",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 33640830
+  },
+  {
+   "ym": "2026-02",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 7900000
+  },
+  {
+   "ym": "2026-02",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 10980
+  },
+  {
+   "ym": "2026-02",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 45647791
+  },
+  {
+   "ym": "2026-02",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 461020
+  },
+  {
+   "ym": "2026-02",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 8000000
+  },
+  {
+   "ym": "2026-03",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 406640
+  },
+  {
+   "ym": "2026-03",
+   "owner": "bbang",
+   "asset_class": "부채",
+   "amount": 24000000
+  },
+  {
+   "ym": "2026-03",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 10466460
+  },
+  {
+   "ym": "2026-03",
+   "owner": "bbang",
+   "asset_class": "전세보증금",
+   "amount": 30000000
+  },
+  {
+   "ym": "2026-03",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 35829360
+  },
+  {
+   "ym": "2026-03",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 8200000
+  },
+  {
+   "ym": "2026-03",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 19680
+  },
+  {
+   "ym": "2026-03",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 24930770
+  },
+  {
+   "ym": "2026-03",
+   "owner": "bbyak",
+   "asset_class": "전세보증금",
+   "amount": 20000000
+  },
+  {
+   "ym": "2026-03",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 562320
+  },
+  {
+   "ym": "2026-03",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 8300000
+  },
+  {
+   "ym": "2026-04",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 9300
+  },
+  {
+   "ym": "2026-04",
+   "owner": "bbang",
+   "asset_class": "부채",
+   "amount": 24000000
+  },
+  {
+   "ym": "2026-04",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 47709117
+  },
+  {
+   "ym": "2026-04",
+   "owner": "bbang",
+   "asset_class": "전세보증금",
+   "amount": 30000000
+  },
+  {
+   "ym": "2026-04",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 322700
+  },
+  {
+   "ym": "2026-04",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 8500000
+  },
+  {
+   "ym": "2026-04",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 7210
+  },
+  {
+   "ym": "2026-04",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 24780849
+  },
+  {
+   "ym": "2026-04",
+   "owner": "bbyak",
+   "asset_class": "전세보증금",
+   "amount": 20000000
+  },
+  {
+   "ym": "2026-04",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 691790
+  },
+  {
+   "ym": "2026-04",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 8600000
+  },
+  {
+   "ym": "2026-05",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 17430
+  },
+  {
+   "ym": "2026-05",
+   "owner": "bbang",
+   "asset_class": "부채",
+   "amount": 24000000
+  },
+  {
+   "ym": "2026-05",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 44902112
+  },
+  {
+   "ym": "2026-05",
+   "owner": "bbang",
+   "asset_class": "전세보증금",
+   "amount": 30000000
+  },
+  {
+   "ym": "2026-05",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 426570
+  },
+  {
+   "ym": "2026-05",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 8800000
+  },
+  {
+   "ym": "2026-05",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 25960
+  },
+  {
+   "ym": "2026-05",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 21266315
+  },
+  {
+   "ym": "2026-05",
+   "owner": "bbyak",
+   "asset_class": "전세보증금",
+   "amount": 20000000
+  },
+  {
+   "ym": "2026-05",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 803040
+  },
+  {
+   "ym": "2026-05",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 8900000
+  },
+  {
+   "ym": "2026-06",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 17870
+  },
+  {
+   "ym": "2026-06",
+   "owner": "bbang",
+   "asset_class": "부채",
+   "amount": 24000000
+  },
+  {
+   "ym": "2026-06",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 44765466
+  },
+  {
+   "ym": "2026-06",
+   "owner": "bbang",
+   "asset_class": "전세보증금",
+   "amount": 30000000
+  },
+  {
+   "ym": "2026-06",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 526130
+  },
+  {
+   "ym": "2026-06",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 9100000
+  },
+  {
+   "ym": "2026-06",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 28350
+  },
+  {
+   "ym": "2026-06",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 20438764
+  },
+  {
+   "ym": "2026-06",
+   "owner": "bbyak",
+   "asset_class": "전세보증금",
+   "amount": 20000000
+  },
+  {
+   "ym": "2026-06",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 946650
+  },
+  {
+   "ym": "2026-06",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 9200000
+  },
+  {
+   "ym": "2026-07",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 21740
+  },
+  {
+   "ym": "2026-07",
+   "owner": "bbang",
+   "asset_class": "부채",
+   "amount": 24000000
+  },
+  {
+   "ym": "2026-07",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 45280764
+  },
+  {
+   "ym": "2026-07",
+   "owner": "bbang",
+   "asset_class": "전세보증금",
+   "amount": 30000000
+  },
+  {
+   "ym": "2026-07",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 628260
+  },
+  {
+   "ym": "2026-07",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 9400000
+  },
+  {
+   "ym": "2026-07",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 33880
+  },
+  {
+   "ym": "2026-07",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 21475115
+  },
+  {
+   "ym": "2026-07",
+   "owner": "bbyak",
+   "asset_class": "전세보증금",
+   "amount": 20000000
+  },
+  {
+   "ym": "2026-07",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 1030120
+  },
+  {
+   "ym": "2026-07",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 9500000
+  },
+  {
+   "ym": "2026-08",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 11890
+  },
+  {
+   "ym": "2026-08",
+   "owner": "bbang",
+   "asset_class": "부채",
+   "amount": 24000000
+  },
+  {
+   "ym": "2026-08",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 45431189
+  },
+  {
+   "ym": "2026-08",
+   "owner": "bbang",
+   "asset_class": "전세보증금",
+   "amount": 30000000
+  },
+  {
+   "ym": "2026-08",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 735110
+  },
+  {
+   "ym": "2026-08",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 9700000
+  },
+  {
+   "ym": "2026-08",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 28260
+  },
+  {
+   "ym": "2026-08",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 21733501
+  },
+  {
+   "ym": "2026-08",
+   "owner": "bbyak",
+   "asset_class": "전세보증금",
+   "amount": 20000000
+  },
+  {
+   "ym": "2026-08",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 1124740
+  },
+  {
+   "ym": "2026-08",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 9800000
+  },
+  {
+   "ym": "2026-09",
+   "owner": "bbang",
+   "asset_class": "ISA·예수금",
+   "amount": 16650
+  },
+  {
+   "ym": "2026-09",
+   "owner": "bbang",
+   "asset_class": "부채",
+   "amount": 24000000
+  },
+  {
+   "ym": "2026-09",
+   "owner": "bbang",
+   "asset_class": "입출금",
+   "amount": 43850940
+  },
+  {
+   "ym": "2026-09",
+   "owner": "bbang",
+   "asset_class": "전세보증금",
+   "amount": 30000000
+  },
+  {
+   "ym": "2026-09",
+   "owner": "bbang",
+   "asset_class": "주식·ETF",
+   "amount": 844350
+  },
+  {
+   "ym": "2026-09",
+   "owner": "bbang",
+   "asset_class": "청약·적금",
+   "amount": 10000000
+  },
+  {
+   "ym": "2026-09",
+   "owner": "bbyak",
+   "asset_class": "ISA·예수금",
+   "amount": 31230
+  },
+  {
+   "ym": "2026-09",
+   "owner": "bbyak",
+   "asset_class": "입출금",
+   "amount": 19283531
+  },
+  {
+   "ym": "2026-09",
+   "owner": "bbyak",
+   "asset_class": "전세보증금",
+   "amount": 20000000
+  },
+  {
+   "ym": "2026-09",
+   "owner": "bbyak",
+   "asset_class": "주식·ETF",
+   "amount": 1249770
+  },
+  {
+   "ym": "2026-09",
+   "owner": "bbyak",
+   "asset_class": "청약·적금",
+   "amount": 10100000
   }
  ]
 }

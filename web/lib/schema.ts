@@ -9,6 +9,7 @@
  * v3 추가: Data Guide 화면용 payment_method · payment_method_expense (결제수단 매핑 현황·지출) — 선택 항목
  * v3 추가: Expense Analysis 달력용 ledger_daily (일 × owner 수입·지출, 2025-02 부터) — 선택 항목
  *          · expense_daily (일 × owner × 대분류 × 중분류 × 항목 지출) — 달력 대분류 필터·날짜 펼치기용, 선택 항목
+ * v3 추가: Road To The Rich 자산 구성용 asset_class (월 × owner × 자산 분류, '부채' 포함) — 선택 항목 (v2.5)
  *
  * - 생성: pipeline/export_snapshot.py (실데이터), pipeline/generate_demo.py (데모)
  * - 모든 금액은 원 단위 정수, 월은 'YYYY-MM'
@@ -72,6 +73,17 @@ export interface ExpenseDailyRow {
   sub: string;
   item: string;
   amount: number; // 같은 날 환불이 더 크면 음수
+}
+
+/**
+ * 자산 구성 — 월 × owner × 자산 분류 (BigQuery asset_class_map 기준)
+ * '부채' 행은 부채 금액(양수), 나머지 행의 합 = asset 섹션 금액. '분류 전' = 상품 구분 없이 합계만 있는 예전 달, 'Unmapped' = 매핑 규칙 없음
+ */
+export interface AssetClassRow {
+  ym: string;
+  owner: OwnerId;
+  asset_class: string;
+  amount: number;
 }
 
 /** 결제수단 그룹 — BigQuery 매핑 테이블 payment_method_map 기준, 표에 없으면 Unmapped */
@@ -152,6 +164,7 @@ export interface Snapshot {
   payment_method_expense?: PaymentExpenseRow[];
   ledger_daily?: LedgerDailyRow[];
   expense_daily?: ExpenseDailyRow[];
+  asset_class?: AssetClassRow[];
 }
 
 /** 런타임 최소 검증 — 계약이 깨진 JSON이 화면까지 가지 않게 */
@@ -179,6 +192,7 @@ export function assertSnapshot(x: unknown): asserts x is Snapshot {
     "payment_method_expense",
     "ledger_daily",
     "expense_daily",
+    "asset_class",
   ] as const) {
     if (s[key] !== undefined && !Array.isArray(s[key])) throw new Error(`snapshot: '${key}' 는 배열이어야 합니다.`);
   }
@@ -222,4 +236,6 @@ export function assertSnapshot(x: unknown): asserts x is Snapshot {
     (r) => !/^\d{4}-\d{2}-\d{2}$/.test(r.date ?? "") || !r.main || !r.sub || !r.item || typeof r.amount !== "number",
   );
   if (badEd) throw new Error(`snapshot: 잘못된 expense_daily 행 ${JSON.stringify(badEd)}`);
+  const badAc = (s.asset_class ?? []).find((r) => !/^\d{4}-\d{2}$/.test(r.ym ?? "") || !r.asset_class || typeof r.amount !== "number");
+  if (badAc) throw new Error(`snapshot: 잘못된 asset_class 행 ${JSON.stringify(badAc)}`);
 }

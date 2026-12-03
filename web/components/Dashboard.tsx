@@ -13,7 +13,8 @@ import {
   ownerCoverage,
   sanitizeCategoryKeys,
 } from "@/lib/metrics";
-import { formatMonthLong, formatPct, formatWon } from "@/lib/format";
+import { formatCompactKRW, formatMonthLong, formatPct, formatWon } from "@/lib/format";
+import { assetComposition, assetLine, expenseLine, netChange, savingLine, savingStats, type SummaryLine } from "@/lib/summary";
 import KpiCard, { DeltaText } from "./KpiCard";
 import AppNav from "./AppNav";
 import ChartCard, { LegendItem } from "./ChartCard";
@@ -22,6 +23,9 @@ import { useThemeTokens } from "./charts/EChart";
 import AssetChart from "./charts/AssetChart";
 import InvestmentChart from "./charts/InvestmentChart";
 import LedgerChart, { LEDGER_SERIES, type LedgerKey } from "./charts/LedgerChart";
+import MonthSummary from "./summary/MonthSummary";
+import AssetMixCard from "./summary/AssetMixCard";
+import NetChangeCard from "./summary/NetChangeCard";
 
 const TREND_MONTHS = 12; // KPI 정의서: Investment·Ledger 추이는 최근 12개월
 const DEFAULT_LEDGER: LedgerKey[] = ["income", "expense"]; // 기본값: 이체 제외
@@ -66,6 +70,23 @@ export default function Dashboard({
   const chartH = mobile ? 230 : 290;
 
   const model = useMemo(() => buildModel(snapshot, ym, owner, categoryKeys), [snapshot, ym, owner, categoryKeys]);
+
+  /* ---------- 요약 (v2.5): 순자산 · 자산 구성 · 변동 분해 · 이번 달 한 줄 요약 ---------- */
+  const hasClass = (snapshot.asset_class?.length ?? 0) > 0; // 예전 스냅샷이면 기존 자산 KPI 그대로
+  const comp = useMemo(() => assetComposition(snapshot.asset_class ?? [], ym, owner), [snapshot, ym, owner]);
+  const change = useMemo(() => netChange(comp), [comp]);
+  // 요약 문장의 저축·지출은 카테고리 필터와 무관하게 전체 기준
+  const baseModel = useMemo(() => buildModel(snapshot, ym, owner, []), [snapshot, ym, owner]);
+  const summaryLines = useMemo(() => {
+    const ly = baseModel.ledgerYm;
+    return [
+      hasClass ? assetLine(comp) : null,
+      ly ? savingLine(savingStats(snapshot.ledger, ly, owner)) : null,
+      expenseLine(baseModel.expense, ly, snapshot.expense_item ?? [], owner),
+    ].filter((l): l is SummaryLine => l !== null);
+  }, [hasClass, comp, baseModel, snapshot, owner]);
+  const jump = (target: "change" | "ledger") =>
+    document.getElementById(target === "change" ? "net-change" : "trend-row")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   /* ---------- 필터 ---------- */
   const year = ym.slice(0, 4);
@@ -145,7 +166,9 @@ export default function Dashboard({
             <div className="card absolute right-0 top-10 z-20 w-[300px] p-4 text-left text-xs leading-relaxed text-ink-2">
               <p className="mb-2 font-semibold text-ink">지표 설명</p>
               <ul className="list-disc space-y-1 pl-4">
-                <li>자산·투자는 월별 마지막 스냅샷 기준입니다.</li>
+                <li>자산·투자는 월별 마지막 스냅샷 기준입니다. 순자산 = 자산 − 부채.</li>
+                <li>자산 구성은 BigQuery 자산 분류표(asset_class_map) 기준이고, 2026년 1월 이전은 상품 구분 없이 '분류 전'입니다.</li>
+                <li>이번 달 요약의 저축률 = (전체 수입 − 전체 지출) ÷ 전체 수입 (이체 제외, 카테고리 필터와 무관).</li>
                 <li>수입·지출은 거래일 기준이며, 선택한 달의 내역이 아직 없으면 가장 최근 달을 보여줍니다.</li>
                 <li>카테고리 필터는 수입·지출·이체 그룹별로 적용되고, 그룹에서 아무것도 고르지 않으면 그 그룹 전체를 합산합니다. (기본값: 수입 = 급여·상여금)</li>
                 <li>수익률 = (평가금 − 원금) ÷ 원금. 전체 선택 시 두 사람의 합계로 다시 계산합니다.</li>
@@ -220,12 +243,31 @@ export default function Dashboard({
         </p>
       )}
 
+      {/* ---------- 이번 달 한 줄 요약 (v2.5) ---------- */}
+      <MonthSummary
+        lines={summaryLines}
+        basis={`자산 ${Number(ym.slice(5))}월 · 가계부 ${baseModel.ledgerYm ? `${Number(baseModel.ledgerYm.slice(5))}월` : "–"} 기준 · 저축·지출은 전체 카테고리`}
+        onJump={jump}
+      />
+
       {/* ---------- KPI (모바일 2×2 → 데스크톱 4열) ---------- */}
       <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard title="자산" subtitle="Asset" value={model.asset.current}>
-          <span className="text-ink-3">전월 대비</span>
-          <DeltaText diff={model.asset.diff} direction="up-good" note={excludedNote(model.asset.excluded)} />
-        </KpiCard>
+        {hasClass && comp.hasData ? (
+          <KpiCard
+            title="순자산"
+            subtitle="Net worth"
+            value={comp.net}
+            caption={`총자산 ${formatCompactKRW(comp.asset)} · 부채 ${comp.debt ? formatCompactKRW(comp.debt) : "0"}`}
+          >
+            <span className="text-ink-3">전월 대비</span>
+            <DeltaText diff={comp.netDiff} direction="up-good" note={excludedNote(comp.excluded)} />
+          </KpiCard>
+        ) : (
+          <KpiCard title="자산" subtitle="Asset" value={model.asset.current}>
+            <span className="text-ink-3">전월 대비</span>
+            <DeltaText diff={model.asset.diff} direction="up-good" note={excludedNote(model.asset.excluded)} />
+          </KpiCard>
+        )}
         <KpiCard
           title="투자"
           subtitle="Investment"
@@ -264,8 +306,18 @@ export default function Dashboard({
         </KpiCard>
       </div>
 
+      {/* ---------- 자산 구성 | 순자산 변동 분해 (v2.5) ---------- */}
+      {hasClass && (
+        <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <AssetMixCard tokens={tokens} comp={comp} compact={mobile} excludedNote={comp.excluded.length ? `전월 비교: ${excludedNote(comp.excluded)}` : undefined} />
+          <div id="net-change" className="flex min-w-0 scroll-mt-4 flex-col [&>section]:flex-1">
+            <NetChangeCard tokens={tokens} change={change} ym={ym} compact={mobile} excludedNote={excludedNote(comp.excluded)} />
+          </div>
+        </div>
+      )}
+
       {/* ---------- 추이 (모바일 1열 → 태블릿 2열 → 데스크톱 3열) ---------- */}
-      <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <div id="trend-row" className="mt-3 grid scroll-mt-4 grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         <ChartCard
           title="자산 추이"
           subtitle={`${formatMonthLong(assetMonths[0])} – ${formatMonthLong(ym)}`}

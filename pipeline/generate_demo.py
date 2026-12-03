@@ -1,5 +1,5 @@
 """
-합성(데모) 스냅샷 생성기 — 실데이터와 같은 스키마(데이터 계약 v3, investment_product · expense_item · payment_method · ledger_daily · expense_daily 포함)
+합성(데모) 스냅샷 생성기 — 실데이터와 같은 스키마(데이터 계약 v3, investment_product · expense_item · payment_method · ledger_daily · expense_daily · asset_class 포함)
 
 용도
   - 개발 중 화면 확인 (실제 금액이 코드·로그·스크린샷에 남지 않게)
@@ -281,6 +281,47 @@ def gen_daily(rng: random.Random, ledger: list[dict], expense_item: list[dict]) 
     return ledger_daily, expense_daily
 
 
+def gen_asset_class(rng: random.Random, asset: list[dict], investment: list[dict]) -> list[dict]:
+    """자산 구성(asset_class) — 월 × owner × 자산 분류 + 부채
+    - 분류 합계 = asset 섹션 금액 (원 단위), 주식·ETF + ISA·예수금 = investment 평가금
+    - 2025-01 이전은 실데이터처럼 '분류 전' 합계 1행만
+    - 전세보증금·전세대출은 사람마다 정해진 달부터, 청약·적금은 매달 조금씩 증가, 입출금 = 나머지
+    """
+    val = {(r["ym"], r["owner"]): r["valuation"] for r in investment}
+    plan = {  # owner: (전세 시작 달, 보증금, 대출)
+        "bbang": ("2025-06", 30_000_000, 24_000_000),
+        "bbyak": ("2026-03", 20_000_000, 0),
+    }
+    out: list[dict] = []
+    saving = {o: 4_000_000 + rng.randint(0, 10) * 100_000 for o in plan}
+    for r in sorted(asset, key=lambda x: (x["owner"], x["ym"])):
+        ym, owner, total = r["ym"], r["owner"], int(r["asset"])
+        if ym < "2025-02":
+            out.append({"ym": ym, "owner": owner, "asset_class": "분류 전", "amount": total})
+            continue
+        start, deposit, loan = plan[owner]
+        v = int(val.get((ym, owner), 0))
+        isa = round_to(v * rng.uniform(0.01, 0.04), 10)
+        saving[owner] += 300_000
+        rows = {
+            "주식·ETF": v - isa,
+            "ISA·예수금": isa,
+            "전세보증금": deposit if ym >= start else 0,
+            "청약·적금": saving[owner],
+        }
+        rest = total - sum(rows.values())
+        if rest < 1_000_000:  # 입출금이 너무 작으면 청약·적금을 줄여 맞춤
+            rows["청약·적금"] = max(0, rows["청약·적금"] + rest - 1_000_000)
+            rest = total - sum(rows.values())
+        rows["입출금"] = rest
+        for cls, amt in rows.items():
+            if amt:
+                out.append({"ym": ym, "owner": owner, "asset_class": cls, "amount": amt})
+        if loan and ym >= start:
+            out.append({"ym": ym, "owner": owner, "asset_class": "부채", "amount": loan})
+    return sorted(out, key=lambda x: (x["ym"], x["owner"], x["asset_class"]))
+
+
 # 데모 결제수단 (합성 이름) — owner: [(이름, 그룹, 신용·체크 안에서의 비중)]
 DEMO_CARDS = {
     "bbang": {"Credit": [("A카드 (신용)", 0.6), ("F카드 (가족)", 0.25), ("B카드 (신용)", 0.15)], "Debit": [("C은행 체크카드", 1.0)]},
@@ -464,6 +505,8 @@ def main() -> None:
     )
     # 일별 수입·지출 (달력) — 별도 난수 (기존 섹션 값은 그대로)
     snapshot["ledger_daily"], snapshot["expense_daily"] = gen_daily(random.Random(a.seed + 404), snapshot["ledger"], snapshot["expense_item"])
+    # 자산 구성 (v2.5) — 별도 난수 (기존 섹션 값은 그대로)
+    snapshot["asset_class"] = gen_asset_class(random.Random(a.seed + 505), snapshot["asset"], snapshot["investment"])
 
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(snapshot, ensure_ascii=False, indent=1), encoding="utf-8")
