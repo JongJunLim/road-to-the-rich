@@ -12,6 +12,7 @@ SELECT
   SUM(IFNULL(earned_income_deduction, 0)
     + IFNULL(comprehensive_income_deduction, 0)
     + IFNULL(other_income_deduction, 0)) AS income_deduction,    -- 소득공제 = 근로소득 + 종합소득 + 그 밖의 소득공제
+  SUM(IFNULL(earned_income_deduction, 0)) AS earned_income_deduction,  -- 그중 근로소득공제 (연말정산 가이드 계산 흐름용, v2.6)
   SUM(IFNULL(comprehensive_income_tax_base, 0)) AS tax_base,     -- 종합소득 과세표준
   SUM(IFNULL(calculated_tax_amount, 0)) AS calculated_tax,       -- 산출세액
   SUM(IFNULL(tax_reduction, 0)) AS tax_reduction,                -- 세액감면

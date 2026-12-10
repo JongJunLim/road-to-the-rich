@@ -18,10 +18,12 @@ import ChartCard, { LegendItem } from "../ChartCard";
 import InfoTip from "../InfoTip";
 import { useThemeTokens } from "../charts/EChart";
 import YearTrendChart from "../charts/YearTrendChart";
+import TaxGuidePanel from "./TaxGuidePanel";
 import Sparkline, { type SparkPoint } from "../charts/Sparkline";
 import type { YearPoint } from "@/lib/yearEnd";
 
 type Direction = "up-good" | "down-good";
+const GUIDE_KEY = "rttr.yearEndGuide";
 
 /* ------------------------------------------------------------------ */
 /* 설명 문구 (ⓘ) — KPI 정의서 지표 정의                                 */
@@ -216,6 +218,15 @@ export default function YearEndDashboard({
   const [owner, setOwner] = useState<OwnerFilter>("all");
   const [cardMode, setCardMode] = useState<"monthly" | "cumulative">("monthly");
   const [showInfo, setShowInfo] = useState(false);
+  const [guideOn, setGuideOn] = useState(false); // 연말정산 가이드 ON/OFF (이 기기에서 마지막 상태 기억)
+  useEffect(() => {
+    if (window.localStorage.getItem(GUIDE_KEY) === "on") setGuideOn(true);
+  }, []);
+  const toggleGuide = () =>
+    setGuideOn((v) => {
+      window.localStorage.setItem(GUIDE_KEY, v ? "off" : "on");
+      return !v;
+    });
 
   const tokens = useThemeTokens();
   const mobile = useIsMobile();
@@ -286,6 +297,20 @@ export default function YearEndDashboard({
           </div>
           <button
             type="button"
+            role="switch"
+            aria-checked={guideOn}
+            aria-controls="tax-guide"
+            onClick={toggleGuide}
+            className="flex h-8 items-center gap-2 rounded-full border border-line px-2.5 text-xs font-medium text-ink-2 transition hover:bg-sunken"
+          >
+            연말정산 가이드
+            <span aria-hidden className={`relative h-[18px] w-8 rounded-full transition ${guideOn ? "bg-[var(--accent)]" : "bg-[var(--axis)]"}`}>
+              <span className={`absolute top-[3px] h-3 w-3 rounded-full bg-[var(--surface)] transition-all ${guideOn ? "left-[17px]" : "left-[3px]"}`} />
+            </span>
+            <span className={`w-6 text-left ${guideOn ? "text-ink" : "text-ink-3"}`}>{guideOn ? "ON" : "OFF"}</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setShowInfo((v) => !v)}
             aria-expanded={showInfo}
             aria-label="지표 설명"
@@ -344,6 +369,8 @@ export default function YearEndDashboard({
           </div>
         </div>
       </div>
+
+      {guideOn && <TaxGuidePanel snapshot={snapshot} year={year} owner={owner} nowYear={nowYear} />}
 
       {noPay && (
         <p className="mt-3 rounded-2xl border border-line bg-sunken px-4 py-2.5 text-xs leading-relaxed text-ink-2">

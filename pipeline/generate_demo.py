@@ -1,5 +1,5 @@
 """
-합성(데모) 스냅샷 생성기 — 실데이터와 같은 스키마(데이터 계약 v3, investment_product · expense_item · payment_method · ledger_daily · expense_daily · asset_class 포함)
+합성(데모) 스냅샷 생성기 — 실데이터와 같은 스키마(데이터 계약 v3, investment_product · expense_item · payment_method · ledger_daily · expense_daily · asset_class · tax_rate 포함)
 
 용도
   - 개발 중 화면 확인 (실제 금액이 코드·로그·스크린샷에 남지 않게)
@@ -416,6 +416,30 @@ def kr_income_tax(base: float) -> float:
     return tax
 
 
+def earned_income_deduction(gross: float) -> float:
+    """근로소득공제 법정 산식 (2020~, 한도 2,000만)"""
+    man = 10_000
+    if gross <= 500 * man: d = gross * 0.7
+    elif gross <= 1500 * man: d = 350 * man + (gross - 500 * man) * 0.4
+    elif gross <= 4500 * man: d = 750 * man + (gross - 1500 * man) * 0.15
+    elif gross <= 10000 * man: d = 1200 * man + (gross - 4500 * man) * 0.05
+    else: d = 1475 * man + (gross - 10000 * man) * 0.02
+    return min(d, 2000 * man)
+
+
+def gen_tax_rate(years: list[int]) -> list[dict]:
+    """세율표(tax_rate) — 공개된 종합소득세 기본세율 (2023년 귀속부터 구간 상향), 데모도 실제 값 사용 (v2.6)"""
+    old = [("1,200만원 이하", 6, 0), ("1,200만원 초과 ~ 4,600만원 이하", 15, 1_080_000),
+           ("4,600만원 초과 ~ 8,800만원 이하", 24, 5_220_000), ("8,800만원 초과 ~ 1억5천만원 이하", 35, 14_900_000),
+           ("1억5천만원 초과 ~ 3억원 이하", 38, 19_400_000), ("3억원 초과 ~ 5억원 이하", 40, 25_400_000),
+           ("5억원 초과 ~ 10억원 이하", 42, 35_400_000), ("10억원 초과", 45, 65_400_000)]
+    new = [("1,400만원 이하", 6, 0), ("1,400만원 초과 ~ 5,000만원 이하", 15, 1_260_000),
+           ("5,000만원 초과 ~ 8,800만원 이하", 24, 5_760_000), ("8,800만원 초과 ~ 1억5천만원 이하", 35, 15_440_000),
+           ("1억5천만원 초과 ~ 3억원 이하", 38, 19_940_000), ("3억원 초과 ~ 5억원 이하", 40, 25_940_000),
+           ("5억원 초과 ~ 10억원 이하", 42, 35_940_000), ("10억원 초과", 45, 65_940_000)]
+    return [{"year": y, "label": l, "rate": r, "deduction": d} for y in years for (l, r, d) in (new if y >= 2023 else old)]
+
+
 def gen_year_end(rng: random.Random, ledger: list[dict], ledger_months: list[str]) -> tuple[list, list]:
     """화면 2용 합성 데이터 — 실수령액·카드 지출은 화면 1 가계부와 맞물리게 만든다."""
     monthly: dict[tuple, int] = {}
@@ -452,6 +476,7 @@ def gen_year_end(rng: random.Random, ledger: list[dict], ledger_months: list[str
             known = sum(v for (y, _, o, k), v in monthly.items() if y == year and o == owner and k == "gross")
             gross = known if known > 0 and year == this_year - 1 else base_gross * (0.8 + 0.06 * i) * rng.uniform(0.97, 1.03)
             deduction = gross * rng.uniform(0.3, 0.36)
+            earned = min(earned_income_deduction(gross), deduction * 0.8)  # 소득공제 중 근로소득공제 (v2.6)
             base = gross - deduction
             calculated = kr_income_tax(base)
             credit = calculated * rng.uniform(0.12, 0.22)
@@ -461,7 +486,8 @@ def gen_year_end(rng: random.Random, ledger: list[dict], ledger_months: list[str
             annual_rows.append({
                 "year": year, "owner": owner,
                 "gross_pay": round_to(gross, 1), "tax_paid": round_to(tax_paid, 10),
-                "income_deduction": round_to(deduction, 1), "tax_base": round_to(base, 1),
+                "income_deduction": round_to(deduction, 1), "earned_income_deduction": round_to(earned, 1),
+                "tax_base": round_to(base, 1),
                 "calculated_tax": round_to(calculated, 1), "tax_reduction": round_to(reduction, 1),
                 "tax_credit": round_to(credit, 1), "determined_tax": round_to(determined, 10),
                 "refund_or_additional": round_to(determined - tax_paid, 10),
@@ -507,6 +533,8 @@ def main() -> None:
     snapshot["ledger_daily"], snapshot["expense_daily"] = gen_daily(random.Random(a.seed + 404), snapshot["ledger"], snapshot["expense_item"])
     # 자산 구성 (v2.5) — 별도 난수 (기존 섹션 값은 그대로)
     snapshot["asset_class"] = gen_asset_class(random.Random(a.seed + 505), snapshot["asset"], snapshot["investment"])
+    # 연말정산 가이드 세율표 (v2.6) — 난수 없음
+    snapshot["tax_rate"] = gen_tax_rate(sorted({r["year"] for r in snapshot["year_end_monthly"]} | {r["year"] for r in snapshot["year_end_annual"]}))
 
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(snapshot, ensure_ascii=False, indent=1), encoding="utf-8")

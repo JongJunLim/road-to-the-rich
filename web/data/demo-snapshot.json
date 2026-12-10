@@ -7113,7 +7113,8 @@
    "tax_reduction": 0,
    "tax_credit": 494155,
    "determined_tax": 1944800,
-   "refund_or_additional": -15080
+   "refund_or_additional": -15080,
+   "earned_income_deduction": 10421711
   },
   {
    "year": 2022,
@@ -7126,7 +7127,8 @@
    "tax_reduction": 0,
    "tax_credit": 467318,
    "determined_tax": 2461700,
-   "refund_or_additional": -578060
+   "refund_or_additional": -578060,
+   "earned_income_deduction": 10085718
   },
   {
    "year": 2023,
@@ -7139,7 +7141,8 @@
    "tax_reduction": 0,
    "tax_credit": 395778,
    "determined_tax": 2817460,
-   "refund_or_additional": 246520
+   "refund_or_additional": 246520,
+   "earned_income_deduction": 11718698
   },
   {
    "year": 2024,
@@ -7152,7 +7155,8 @@
    "tax_reduction": 0,
    "tax_credit": 553706,
    "determined_tax": 2862350,
-   "refund_or_additional": 440330
+   "refund_or_additional": 440330,
+   "earned_income_deduction": 12023093
   },
   {
    "year": 2025,
@@ -7165,7 +7169,8 @@
    "tax_reduction": 0,
    "tax_credit": 895997,
    "determined_tax": 3819460,
-   "refund_or_additional": 273940
+   "refund_or_additional": 273940,
+   "earned_income_deduction": 12639624
   },
   {
    "year": 2021,
@@ -7178,7 +7183,8 @@
    "tax_reduction": 953289,
    "tax_credit": 401393,
    "determined_tax": 607090,
-   "refund_or_additional": 81160
+   "refund_or_additional": 81160,
+   "earned_income_deduction": 7815523
   },
   {
    "year": 2022,
@@ -7191,7 +7197,8 @@
    "tax_reduction": 940606,
    "tax_credit": 267515,
    "determined_tax": 740400,
-   "refund_or_additional": -2230
+   "refund_or_additional": -2230,
+   "earned_income_deduction": 9292787
   },
   {
    "year": 2023,
@@ -7204,7 +7211,8 @@
    "tax_reduction": 0,
    "tax_credit": 296941,
    "determined_tax": 2279660,
-   "refund_or_additional": -59050
+   "refund_or_additional": -59050,
+   "earned_income_deduction": 8359028
   },
   {
    "year": 2024,
@@ -7217,7 +7225,8 @@
    "tax_reduction": 0,
    "tax_credit": 355957,
    "determined_tax": 2094630,
-   "refund_or_additional": 392360
+   "refund_or_additional": 392360,
+   "earned_income_deduction": 10545460
   },
   {
    "year": 2025,
@@ -7230,7 +7239,8 @@
    "tax_reduction": 0,
    "tax_credit": 766041,
    "determined_tax": 3289630,
-   "refund_or_additional": -304230
+   "refund_or_additional": -304230,
+   "earned_income_deduction": 12345986
   }
  ],
  "investment_product": [
@@ -50726,6 +50736,296 @@
    "owner": "bbyak",
    "asset_class": "청약·적금",
    "amount": 10100000
+  }
+ ],
+ "tax_rate": [
+  {
+   "year": 2021,
+   "label": "1,200만원 이하",
+   "rate": 6,
+   "deduction": 0
+  },
+  {
+   "year": 2021,
+   "label": "1,200만원 초과 ~ 4,600만원 이하",
+   "rate": 15,
+   "deduction": 1080000
+  },
+  {
+   "year": 2021,
+   "label": "4,600만원 초과 ~ 8,800만원 이하",
+   "rate": 24,
+   "deduction": 5220000
+  },
+  {
+   "year": 2021,
+   "label": "8,800만원 초과 ~ 1억5천만원 이하",
+   "rate": 35,
+   "deduction": 14900000
+  },
+  {
+   "year": 2021,
+   "label": "1억5천만원 초과 ~ 3억원 이하",
+   "rate": 38,
+   "deduction": 19400000
+  },
+  {
+   "year": 2021,
+   "label": "3억원 초과 ~ 5억원 이하",
+   "rate": 40,
+   "deduction": 25400000
+  },
+  {
+   "year": 2021,
+   "label": "5억원 초과 ~ 10억원 이하",
+   "rate": 42,
+   "deduction": 35400000
+  },
+  {
+   "year": 2021,
+   "label": "10억원 초과",
+   "rate": 45,
+   "deduction": 65400000
+  },
+  {
+   "year": 2022,
+   "label": "1,200만원 이하",
+   "rate": 6,
+   "deduction": 0
+  },
+  {
+   "year": 2022,
+   "label": "1,200만원 초과 ~ 4,600만원 이하",
+   "rate": 15,
+   "deduction": 1080000
+  },
+  {
+   "year": 2022,
+   "label": "4,600만원 초과 ~ 8,800만원 이하",
+   "rate": 24,
+   "deduction": 5220000
+  },
+  {
+   "year": 2022,
+   "label": "8,800만원 초과 ~ 1억5천만원 이하",
+   "rate": 35,
+   "deduction": 14900000
+  },
+  {
+   "year": 2022,
+   "label": "1억5천만원 초과 ~ 3억원 이하",
+   "rate": 38,
+   "deduction": 19400000
+  },
+  {
+   "year": 2022,
+   "label": "3억원 초과 ~ 5억원 이하",
+   "rate": 40,
+   "deduction": 25400000
+  },
+  {
+   "year": 2022,
+   "label": "5억원 초과 ~ 10억원 이하",
+   "rate": 42,
+   "deduction": 35400000
+  },
+  {
+   "year": 2022,
+   "label": "10억원 초과",
+   "rate": 45,
+   "deduction": 65400000
+  },
+  {
+   "year": 2023,
+   "label": "1,400만원 이하",
+   "rate": 6,
+   "deduction": 0
+  },
+  {
+   "year": 2023,
+   "label": "1,400만원 초과 ~ 5,000만원 이하",
+   "rate": 15,
+   "deduction": 1260000
+  },
+  {
+   "year": 2023,
+   "label": "5,000만원 초과 ~ 8,800만원 이하",
+   "rate": 24,
+   "deduction": 5760000
+  },
+  {
+   "year": 2023,
+   "label": "8,800만원 초과 ~ 1억5천만원 이하",
+   "rate": 35,
+   "deduction": 15440000
+  },
+  {
+   "year": 2023,
+   "label": "1억5천만원 초과 ~ 3억원 이하",
+   "rate": 38,
+   "deduction": 19940000
+  },
+  {
+   "year": 2023,
+   "label": "3억원 초과 ~ 5억원 이하",
+   "rate": 40,
+   "deduction": 25940000
+  },
+  {
+   "year": 2023,
+   "label": "5억원 초과 ~ 10억원 이하",
+   "rate": 42,
+   "deduction": 35940000
+  },
+  {
+   "year": 2023,
+   "label": "10억원 초과",
+   "rate": 45,
+   "deduction": 65940000
+  },
+  {
+   "year": 2024,
+   "label": "1,400만원 이하",
+   "rate": 6,
+   "deduction": 0
+  },
+  {
+   "year": 2024,
+   "label": "1,400만원 초과 ~ 5,000만원 이하",
+   "rate": 15,
+   "deduction": 1260000
+  },
+  {
+   "year": 2024,
+   "label": "5,000만원 초과 ~ 8,800만원 이하",
+   "rate": 24,
+   "deduction": 5760000
+  },
+  {
+   "year": 2024,
+   "label": "8,800만원 초과 ~ 1억5천만원 이하",
+   "rate": 35,
+   "deduction": 15440000
+  },
+  {
+   "year": 2024,
+   "label": "1억5천만원 초과 ~ 3억원 이하",
+   "rate": 38,
+   "deduction": 19940000
+  },
+  {
+   "year": 2024,
+   "label": "3억원 초과 ~ 5억원 이하",
+   "rate": 40,
+   "deduction": 25940000
+  },
+  {
+   "year": 2024,
+   "label": "5억원 초과 ~ 10억원 이하",
+   "rate": 42,
+   "deduction": 35940000
+  },
+  {
+   "year": 2024,
+   "label": "10억원 초과",
+   "rate": 45,
+   "deduction": 65940000
+  },
+  {
+   "year": 2025,
+   "label": "1,400만원 이하",
+   "rate": 6,
+   "deduction": 0
+  },
+  {
+   "year": 2025,
+   "label": "1,400만원 초과 ~ 5,000만원 이하",
+   "rate": 15,
+   "deduction": 1260000
+  },
+  {
+   "year": 2025,
+   "label": "5,000만원 초과 ~ 8,800만원 이하",
+   "rate": 24,
+   "deduction": 5760000
+  },
+  {
+   "year": 2025,
+   "label": "8,800만원 초과 ~ 1억5천만원 이하",
+   "rate": 35,
+   "deduction": 15440000
+  },
+  {
+   "year": 2025,
+   "label": "1억5천만원 초과 ~ 3억원 이하",
+   "rate": 38,
+   "deduction": 19940000
+  },
+  {
+   "year": 2025,
+   "label": "3억원 초과 ~ 5억원 이하",
+   "rate": 40,
+   "deduction": 25940000
+  },
+  {
+   "year": 2025,
+   "label": "5억원 초과 ~ 10억원 이하",
+   "rate": 42,
+   "deduction": 35940000
+  },
+  {
+   "year": 2025,
+   "label": "10억원 초과",
+   "rate": 45,
+   "deduction": 65940000
+  },
+  {
+   "year": 2026,
+   "label": "1,400만원 이하",
+   "rate": 6,
+   "deduction": 0
+  },
+  {
+   "year": 2026,
+   "label": "1,400만원 초과 ~ 5,000만원 이하",
+   "rate": 15,
+   "deduction": 1260000
+  },
+  {
+   "year": 2026,
+   "label": "5,000만원 초과 ~ 8,800만원 이하",
+   "rate": 24,
+   "deduction": 5760000
+  },
+  {
+   "year": 2026,
+   "label": "8,800만원 초과 ~ 1억5천만원 이하",
+   "rate": 35,
+   "deduction": 15440000
+  },
+  {
+   "year": 2026,
+   "label": "1억5천만원 초과 ~ 3억원 이하",
+   "rate": 38,
+   "deduction": 19940000
+  },
+  {
+   "year": 2026,
+   "label": "3억원 초과 ~ 5억원 이하",
+   "rate": 40,
+   "deduction": 25940000
+  },
+  {
+   "year": 2026,
+   "label": "5억원 초과 ~ 10억원 이하",
+   "rate": 42,
+   "deduction": 35940000
+  },
+  {
+   "year": 2026,
+   "label": "10억원 초과",
+   "rate": 45,
+   "deduction": 65940000
   }
  ]
 }

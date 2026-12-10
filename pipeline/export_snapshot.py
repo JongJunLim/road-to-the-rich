@@ -5,6 +5,7 @@ v3: 화면 2(Year End Tax Settlement)용 year_end_monthly / year_end_annual 섹�
     + Investment 화면용 investment_product (월 × owner × 종목) — 선택 섹션이라 버전은 그대로 3
     + Expense Analysis 달력용 ledger_daily (일 × owner 수입·지출) · expense_daily (일 × 항목 지출) — 선택 섹션
     + Road To The Rich 자산 구성용 asset_class (월 × owner × 자산 분류, 부채 포함) — 선택 섹션 (v2.5)
+    + Year End 연말정산 가이드용 tax_rate (연도별 과세표준 구간·세율·누진공제) — 선택 섹션 (v2.6)
 
 실행
   pip install -r requirements.txt
@@ -74,6 +75,7 @@ ENVIRONMENTS = {
 YEAR_END_ANNUAL_COLS = [
     "gross_pay", "tax_paid", "income_deduction", "tax_base", "calculated_tax",
     "tax_reduction", "tax_credit", "determined_tax", "refund_or_additional",
+    "earned_income_deduction",
 ]
 SECTIONS = {
     "asset":            ("asset_monthly.sql",      ["asset"], True),
@@ -95,6 +97,8 @@ SECTIONS = {
     "expense_daily":    ("expense_daily.sql",      ["amount"], False),
     # Road To The Rich 자산 구성 — 월 × owner × 자산 분류 (분류는 BigQuery 매핑 테이블 asset_class_map, 부채 포함)
     "asset_class":      ("asset_class_monthly.sql", ["amount"], False),
+    # Year End 연말정산 가이드 — 귀속연도별 과세표준 구간·세율·누진공제 (owner 없음, v2.6)
+    "tax_rate":         ("tax_rate.sql",           ["deduction"], False),
 }
 
 PM_GROUPS = {"Account", "Debit", "Credit", "Cash", "Etc", "Unmapped"}
@@ -174,6 +178,11 @@ def run_section(client: bigquery.Client, name: str) -> list[dict]:
 
 def validate_rows(name: str, rows: list[dict]) -> None:
     """데이터 계약 위반은 업로드 전에 실패시켜 화면이 깨지지 않게 한다."""
+    if name == "tax_rate":
+        bad = [r for r in rows if not (1 <= int(r.get("year") or 0) <= 9999) or r.get("rate") is None]
+        if bad:
+            raise RuntimeError(f"tax_rate: 연도·세율이 빈 행 {bad[:3]}")
+        return
     known = {o["id"] for o in OWNERS}
     unknown = {r["owner"] for r in rows} - known
     if unknown:

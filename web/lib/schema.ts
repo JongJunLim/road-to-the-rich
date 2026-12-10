@@ -10,6 +10,8 @@
  * v3 추가: Expense Analysis 달력용 ledger_daily (일 × owner 수입·지출, 2025-02 부터) — 선택 항목
  *          · expense_daily (일 × owner × 대분류 × 중분류 × 항목 지출) — 달력 대분류 필터·날짜 펼치기용, 선택 항목
  * v3 추가: Road To The Rich 자산 구성용 asset_class (월 × owner × 자산 분류, '부채' 포함) — 선택 항목 (v2.5)
+ * v3 추가: Year End 연말정산 가이드용 tax_rate (연도별 과세표준 구간·세율·누진공제) — 선택 항목 (v2.6)
+ *          · year_end_annual.earned_income_deduction (근로소득공제) — 선택 필드 (v2.6)
  *
  * - 생성: pipeline/export_snapshot.py (실데이터), pipeline/generate_demo.py (데모)
  * - 모든 금액은 원 단위 정수, 월은 'YYYY-MM'
@@ -145,6 +147,15 @@ export interface YearEndAnnualRow {
   tax_credit: number;
   determined_tax: number;
   refund_or_additional: number; // 양수 = 추가 징수, 음수 = 환급
+  earned_income_deduction?: number; // 그중 근로소득공제 (v2.6 — 예전 스냅샷엔 없음)
+}
+
+/** 연말정산 가이드 — 귀속연도별 종합소득세 세율표 (BigQuery prd_comprehensive_income_tax_rate_table) */
+export interface TaxRateRow {
+  year: number;
+  label: string; // '1,400만원 초과 ~ 5,000만원 이하'
+  rate: number; // 세율 % (6, 15, 24 …)
+  deduction: number; // 누진공제 (원)
 }
 
 export interface Snapshot {
@@ -165,6 +176,7 @@ export interface Snapshot {
   ledger_daily?: LedgerDailyRow[];
   expense_daily?: ExpenseDailyRow[];
   asset_class?: AssetClassRow[];
+  tax_rate?: TaxRateRow[];
 }
 
 /** 런타임 최소 검증 — 계약이 깨진 JSON이 화면까지 가지 않게 */
@@ -193,6 +205,7 @@ export function assertSnapshot(x: unknown): asserts x is Snapshot {
     "ledger_daily",
     "expense_daily",
     "asset_class",
+    "tax_rate",
   ] as const) {
     if (s[key] !== undefined && !Array.isArray(s[key])) throw new Error(`snapshot: '${key}' 는 배열이어야 합니다.`);
   }
@@ -238,4 +251,6 @@ export function assertSnapshot(x: unknown): asserts x is Snapshot {
   if (badEd) throw new Error(`snapshot: 잘못된 expense_daily 행 ${JSON.stringify(badEd)}`);
   const badAc = (s.asset_class ?? []).find((r) => !/^\d{4}-\d{2}$/.test(r.ym ?? "") || !r.asset_class || typeof r.amount !== "number");
   if (badAc) throw new Error(`snapshot: 잘못된 asset_class 행 ${JSON.stringify(badAc)}`);
+  const badTr = (s.tax_rate ?? []).find((r) => !Number.isInteger(r.year) || typeof r.rate !== "number" || typeof r.deduction !== "number");
+  if (badTr) throw new Error(`snapshot: 잘못된 tax_rate 행 ${JSON.stringify(badTr)}`);
 }
