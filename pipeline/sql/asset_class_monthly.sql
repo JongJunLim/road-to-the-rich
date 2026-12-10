@@ -6,10 +6,13 @@
 --   카테고리가 같고 상품명 정규식이 맞는 규칙 중 priority 가 가장 작은 것 하나. 없으면 'Unmapped'
 -- - 부채(asset_liability_type = 'liability')는 매핑과 무관하게 asset_class = '부채', 금액은 양수
 -- - 금액이 0 인 분류는 내보내지 않음
+-- [시간대] finance_status.snapshot_datetime 은 ETL 이 '한국 시각(시간대 정보 없음)'을 TIMESTAMP 컬럼에 넣어
+--   BigQuery 가 UTC 로 저장함. 여기서 'Asia/Seoul' 로 다시 바꾸면 9시간이 더해져, 말일 15시 이후 업로드분이
+--   다음 달로 넘어감 (투자·가계부는 DATETIME 이라 영향 없음 → 달이 어긋남). 그래서 저장된 값 그대로 월을 뽑음 (v2.5.1)
 WITH latest_snapshot AS (
   SELECT
     owner,
-    FORMAT_DATE('%Y-%m', DATE(snapshot_datetime, 'Asia/Seoul')) AS ym,
+    FORMAT_TIMESTAMP('%Y-%m', snapshot_datetime) AS ym,  -- 값이 이미 한국 시각이라 시간대 변환 없이 (위 설명)
     MAX(snapshot_datetime) AS snapshot_datetime
   FROM `{project}.{dataset}.{prefix}finance_status`
   WHERE owner IS NOT NULL
