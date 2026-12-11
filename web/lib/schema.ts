@@ -12,6 +12,7 @@
  * v3 추가: Road To The Rich 자산 구성용 asset_class (월 × owner × 자산 분류, '부채' 포함) — 선택 항목 (v2.5)
  * v3 추가: Year End 연말정산 가이드용 tax_rate (연도별 과세표준 구간·세율·누진공제) — 선택 항목 (v2.6)
  *          · year_end_annual.earned_income_deduction (근로소득공제) — 선택 필드 (v2.6)
+ * v3 추가: Year End 연봉·인센티브 히스토리 compensation (연도 × owner × 회사, 빈칸은 null) — 선택 항목 (v2.7)
  *
  * - 생성: pipeline/export_snapshot.py (실데이터), pipeline/generate_demo.py (데모)
  * - 모든 금액은 원 단위 정수, 월은 'YYYY-MM'
@@ -150,6 +151,22 @@ export interface YearEndAnnualRow {
   earned_income_deduction?: number; // 그중 근로소득공제 (v2.6 — 예전 스냅샷엔 없음)
 }
 
+/** Year End 연봉·인센티브 히스토리 (BigQuery prd_compensation_history) — 한 해에 이직하면 2줄, 빈칸은 null */
+export interface CompensationRow {
+  year: number;
+  owner: OwnerId;
+  company: string | null;
+  start_date: string | null; // 'YYYY-MM-DD' — 같은 해 여러 줄의 순서
+  career_year: number | null;
+  age: number | null;
+  position: string | null;
+  grade: string | null;
+  contract_salary: number | null; // 계약연봉 (원)
+  net_monthly_pay: number | null; // 세후 월소득 (원)
+  incentive_amount: number | null; // 그 해 인센티브 합계 (원)
+  note: string | null;
+}
+
 /** 연말정산 가이드 — 귀속연도별 종합소득세 세율표 (BigQuery prd_comprehensive_income_tax_rate_table) */
 export interface TaxRateRow {
   year: number;
@@ -177,6 +194,7 @@ export interface Snapshot {
   expense_daily?: ExpenseDailyRow[];
   asset_class?: AssetClassRow[];
   tax_rate?: TaxRateRow[];
+  compensation?: CompensationRow[];
 }
 
 /** 런타임 최소 검증 — 계약이 깨진 JSON이 화면까지 가지 않게 */
@@ -206,6 +224,7 @@ export function assertSnapshot(x: unknown): asserts x is Snapshot {
     "expense_daily",
     "asset_class",
     "tax_rate",
+    "compensation",
   ] as const) {
     if (s[key] !== undefined && !Array.isArray(s[key])) throw new Error(`snapshot: '${key}' 는 배열이어야 합니다.`);
   }
@@ -253,4 +272,10 @@ export function assertSnapshot(x: unknown): asserts x is Snapshot {
   if (badAc) throw new Error(`snapshot: 잘못된 asset_class 행 ${JSON.stringify(badAc)}`);
   const badTr = (s.tax_rate ?? []).find((r) => !Number.isInteger(r.year) || typeof r.rate !== "number" || typeof r.deduction !== "number");
   if (badTr) throw new Error(`snapshot: 잘못된 tax_rate 행 ${JSON.stringify(badTr)}`);
+  const numOrNull = (v: unknown) => v === null || typeof v === "number";
+  const owners = new Set((s.owners ?? []).map((o) => o.id));
+  const badCp = (s.compensation ?? []).find(
+    (r) => !Number.isInteger(r.year) || !owners.has(r.owner) || !numOrNull(r.contract_salary) || !numOrNull(r.net_monthly_pay) || !numOrNull(r.incentive_amount),
+  );
+  if (badCp) throw new Error(`snapshot: 잘못된 compensation 행 ${JSON.stringify(badCp)}`);
 }

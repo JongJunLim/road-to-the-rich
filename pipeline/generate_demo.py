@@ -1,5 +1,5 @@
 """
-합성(데모) 스냅샷 생성기 — 실데이터와 같은 스키마(데이터 계약 v3, investment_product · expense_item · payment_method · ledger_daily · expense_daily · asset_class · tax_rate 포함)
+합성(데모) 스냅샷 생성기 — 실데이터와 같은 스키마(데이터 계약 v3, investment_product · expense_item · payment_method · ledger_daily · expense_daily · asset_class · tax_rate · compensation 포함)
 
 용도
   - 개발 중 화면 확인 (실제 금액이 코드·로그·스크린샷에 남지 않게)
@@ -440,6 +440,41 @@ def gen_tax_rate(years: list[int]) -> list[dict]:
     return [{"year": y, "label": l, "rate": r, "deduction": d} for y in years for (l, r, d) in (new if y >= 2023 else old)]
 
 
+def gen_compensation(rng: random.Random, years: list[int]) -> list[dict]:
+    """연봉·인센티브 히스토리 (v2.7) — 가짜 회사명, 남편은 중간에 이직 1번, 아내는 2년 늦게 시작, 미래 연도는 빈칸"""
+    out = []
+    years = list(range(years[-1] - 5, years[-1] + 1))  # 연봉 히스토리는 다른 섹션보다 길게 (최근 6년)
+    man = lambda v: int(round(v / 10_000)) * 10_000
+    def blank(year, owner, career, age):
+        return {"year": year, "owner": owner, "company": None, "start_date": None, "career_year": career, "age": age,
+                "position": None, "grade": None, "contract_salary": None, "net_monthly_pay": None, "incentive_amount": None, "note": None}
+    plans = [("bbang", years[0], 31_000_000, 27), ("bbyak", years[0] + 2, 34_000_000, 28)]
+    move_year = years[0] + 3
+    for owner, start, salary, age0 in plans:
+        for i, y in enumerate(range(start, years[-1] + 1)):
+            if i:
+                salary = man(salary * rng.uniform(1.04, 1.11))
+            age = age0 + (y - start)
+            rows = []
+            if owner == "bbang" and y == move_year:
+                rows.append(("회사 A", f"{y}-01-01", salary))
+                salary = man(salary * rng.uniform(1.06, 1.12))
+                rows.append(("회사 B", f"{y}-07-01", salary))
+            else:
+                comp = "회사 C" if owner == "bbyak" else ("회사 A" if y < move_year else "회사 B")
+                rows.append((comp, f"{y}-01-01", salary))
+            for comp, sd, sal in rows:
+                inc = man(sal * rng.uniform(0.03, 0.09)) if rng.random() < 0.8 else None
+                out.append({"year": y, "owner": owner, "company": comp, "start_date": sd, "career_year": i + 1, "age": age,
+                            "position": "사원" if i < 3 else "대리" if i < 6 else "과장", "grade": rng.choice(["A", "B", "S"]),
+                            "contract_salary": sal, "net_monthly_pay": man(sal / 12 * 0.84),
+                            "incentive_amount": inc, "note": "데모 데이터" if inc is None else None})
+        for k in range(1, 3):  # 미래 2년은 빈칸 (목표 연봉 안 그림)
+            n = years[-1] - start + 1 + k
+            out.append(blank(years[-1] + k, owner, n, age0 + n - 1))
+    return out
+
+
 def gen_year_end(rng: random.Random, ledger: list[dict], ledger_months: list[str]) -> tuple[list, list]:
     """화면 2용 합성 데이터 — 실수령액·카드 지출은 화면 1 가계부와 맞물리게 만든다."""
     monthly: dict[tuple, int] = {}
@@ -534,6 +569,7 @@ def main() -> None:
     # 자산 구성 (v2.5) — 별도 난수 (기존 섹션 값은 그대로)
     snapshot["asset_class"] = gen_asset_class(random.Random(a.seed + 505), snapshot["asset"], snapshot["investment"])
     # 연말정산 가이드 세율표 (v2.6) — 난수 없음
+    snapshot["compensation"] = gen_compensation(random.Random(a.seed + 707), sorted({r["year"] for r in snapshot["year_end_monthly"]}))
     snapshot["tax_rate"] = gen_tax_rate(sorted({r["year"] for r in snapshot["year_end_monthly"]} | {r["year"] for r in snapshot["year_end_annual"]}))
 
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)

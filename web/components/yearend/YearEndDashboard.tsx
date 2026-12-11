@@ -19,6 +19,7 @@ import InfoTip from "../InfoTip";
 import { useThemeTokens } from "../charts/EChart";
 import YearTrendChart from "../charts/YearTrendChart";
 import TaxGuidePanel from "./TaxGuidePanel";
+import CompensationCard from "./CompensationCard";
 import Sparkline, { type SparkPoint } from "../charts/Sparkline";
 import type { YearPoint } from "@/lib/yearEnd";
 
@@ -605,6 +606,9 @@ export default function YearEndDashboard({
           </dl>
         </section>
       </div>
+
+      {/* ---------- 연봉·인센티브 히스토리 (v2.7) ---------- */}
+      <CompensationCard snapshot={snapshot} owner={owner} year={year} tokens={tokens} />
 
       {/* ---------- 연도별 월 추이 ---------- */}
       <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">

@@ -6,6 +6,7 @@ v3: 화면 2(Year End Tax Settlement)용 year_end_monthly / year_end_annual 섹�
     + Expense Analysis 달력용 ledger_daily (일 × owner 수입·지출) · expense_daily (일 × 항목 지출) — 선택 섹션
     + Road To The Rich 자산 구성용 asset_class (월 × owner × 자산 분류, 부채 포함) — 선택 섹션 (v2.5)
     + Year End 연말정산 가이드용 tax_rate (연도별 과세표준 구간·세율·누진공제) — 선택 섹션 (v2.6)
+    + Year End 연봉·인센티브 히스토리 compensation (연도 × owner × 회사, 빈칸은 null) — 선택 섹션 (v2.7)
 
 실행
   pip install -r requirements.txt
@@ -99,6 +100,8 @@ SECTIONS = {
     "asset_class":      ("asset_class_monthly.sql", ["amount"], False),
     # Year End 연말정산 가이드 — 귀속연도별 과세표준 구간·세율·누진공제 (owner 없음, v2.6)
     "tax_rate":         ("tax_rate.sql",           ["deduction"], False),
+    # Year End 연봉·인센티브 히스토리 — 빈칸(NULL)을 0으로 바꾸지 않도록 정수 변환 컬럼 없음 (SQL 에서 INT64, v2.7)
+    "compensation":     ("compensation.sql",       [], False),
 }
 
 PM_GROUPS = {"Account", "Debit", "Credit", "Cash", "Etc", "Unmapped"}
@@ -153,6 +156,11 @@ def run_section(client: bigquery.Client, name: str) -> list[dict]:
             raise RuntimeError(
                 f"{name}: 자산 분류 매핑 테이블(banksalad_prd.asset_class_map)이 없습니다 — "
                 "pipeline/sql/setup/asset_class_map.sql 로 먼저 만들어 주세요."
+            ) from exc
+        if "prd_compensation_history" in str(exc):
+            raise RuntimeError(
+                f"{name}: 연봉 히스토리 테이블(banksalad_prd.prd_compensation_history)이 없습니다 — "
+                "pipeline/sql/setup/compensation_history.sql 로 먼저 만들어 주세요."
             ) from exc
         if "payment_method_map" in str(exc):
             raise RuntimeError(
@@ -211,6 +219,18 @@ def validate_rows(name: str, rows: list[dict]) -> None:
                or not all(str(r.get(k) or "").strip() for k in ("main", "sub", "item"))]
         if bad:
             raise RuntimeError(f"expense_daily: 날짜 형식이 아니거나 분류·항목이 빈 행 {bad[:3]}")
+    if name == "compensation":
+        bad = [r for r in rows if not (1900 <= int(r.get("year") or 0) <= 2100)
+               or any(r.get(k) is not None and r[k] < 0 for k in ("contract_salary", "net_monthly_pay", "incentive_amount"))]
+        if bad:
+            raise RuntimeError(f"compensation: 연도가 비었거나 금액이 음수인 행 {bad[:3]}")
+        dup = {}
+        for r in rows:
+            k = (r["year"], r["owner"], r.get("company"), r.get("start_date"))
+            dup[k] = dup.get(k, 0) + 1
+        twice = [k for k, n in dup.items() if n > 1]
+        if twice:
+            raise RuntimeError(f"compensation: 같은 연도·사람·회사·시작일이 두 번 있는 행 {twice[:3]} — 중복 INSERT 확인")
     if name == "asset_class":
         bad = [r for r in rows if not str(r.get("asset_class") or "").strip()]
         if bad:
