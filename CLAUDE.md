@@ -48,7 +48,8 @@ web/
   → rttr-publish Job: publish.py (DEV→PRD, etl_run_log 기록된 파일만, 이미 PRD에 있으면 건너뜀)
   → export_snapshot.py → GCS snapshot/latest.json → rttr-web (10분 캐시)
 ```
-- ETL `main.py` 의 위치·배포 방식(Cloud Run 서비스/함수, 트리거): **확인 필요** (이 저장소 밖으로 보임).
+- ETL 은 Cloud Run Job `banksalad-etl-job` (수동 실행, 트리거·스케줄 없음). 대상 월 = ZIP 업로드 시각(KST)의 전월. 소스 `main.py` 의 위치: **확인 필요** (이 저장소 밖).
+- 월간 갱신·배포·Git 작업은 `.claude/skills/` 의 `rttr-monthly` · `rttr-deploy` · `rttr-git` 절차를 따른다 (공용 스크립트 `.claude/scripts/rttr_ops.py`).
 - PRD 원천 테이블: `prd_finance_status`, `prd_investment_status`, `prd_ledger_detail`, `prd_etl_run_log`(ETL), `prd_pay_slip`(payslip 스킬), `prd_tax_withholding_summary`, `prd_comprehensive_income_tax_rate_table`, 기준표 `payment_method_map` · `asset_class_map` · `prd_compensation_history`(사람이 직접 입력).
 - `prd_ledger_detail`: txn_date DATE, txn_time STRING, txn_type(수입/지출/이체), category_main, category_sub, description, amount INT64(지출 음수), unit, payment_method, memo, snapshot_datetime DATETIME, message_id, owner.
 - 스냅샷 계약 `version: 3` — `web/lib/schema.ts` ↔ `pipeline/export_snapshot.py` 는 **항상 한 쌍으로** 고친다.
