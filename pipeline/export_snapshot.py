@@ -113,11 +113,11 @@ OWNERS = [
     {"id": "bbyak", "label": "또용"},
 ]
 
+# finance_status 는 TIMESTAMP 지만 값이 이미 한국 시각 → 시간대 변환 없음. 수동 백필 시각이 섞이는 ledger_detail 은 제외
 UPDATED_AT_SQL = """
 SELECT MAX(ts) AS ts FROM (
-  SELECT DATETIME(MAX(snapshot_datetime), 'Asia/Seoul') AS ts FROM `{project}.{dataset}.{prefix}finance_status`
+  SELECT DATETIME(MAX(snapshot_datetime)) AS ts FROM `{project}.{dataset}.{prefix}finance_status`
   UNION ALL SELECT MAX(snapshot_datetime) FROM `{project}.{dataset}.{prefix}investment_status`
-  UNION ALL SELECT MAX(snapshot_datetime) FROM `{project}.{dataset}.{prefix}ledger_detail`
 )
 """
 

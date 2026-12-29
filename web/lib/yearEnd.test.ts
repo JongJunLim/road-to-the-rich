@@ -68,3 +68,17 @@ const snap4 = { ...snap, year_end_monthly: [...monthly, mrow(2024, 5, "card_lega
 const lg = buildYearEndModel(snap4, 2026, "all", 2026);
 eq(lg.trend5.card.find((p) => p.year === 2024)?.value, 300, "card_legacy 는 카드 5개년 추이에 포함");
 eq(buildYearEndModel(snap4, 2024, "all", 2026).share.credit, null, "card_legacy 는 신용/직불 비중에서 제외 (구분 가능한 카드가 없으면 비중 없음)");
+
+// 전년 데이터가 일부 달뿐이면 두 해가 겹치는 기간만 비교 (또용 2025년은 12월뿐)
+const late: YearEndMonthlyRow[] = [mrow(2025, 12, "credit", 100, "bbyak")];
+for (let m = 1; m <= 12; m++) late.push(mrow(2025, m, "credit", 100), mrow(2026, m, "credit", 100), mrow(2026, m, "credit", 100, "bbyak"));
+const yoyOf = (rows: YearEndMonthlyRow[], owner: "all" | "bbyak", nowYear: number) => {
+  const c = buildYearEndModel({ ...snap, year_end_monthly: rows } as Snapshot, 2026, owner, nowYear).credit;
+  return [c.value, c.prev, c.diff, c.excluded, c.partial];
+};
+eq(yoyOf(late, "bbyak", 2026), [1200, 100, 0, [], ["bbyak"]], "전년이 12월뿐이면 12월끼리만 비교");
+eq(yoyOf(late, "all", 2027), [2400, 1300, 0, [], ["bbyak"]], "전체: 사람별로 겹치는 기간만 비교");
+const notYet = late.filter((r) => r.year === 2025 || r.month <= 11);
+eq(yoyOf(notYet, "all", 2027), [2200, 1100, 0, ["bbyak"], ["bbang"]], "해가 바뀌고 12월 적재 전: 11월까지만 비교, 겹치는 달이 없으면 제외");
+const gap = late.filter((r) => !(r.owner === "bbang" && r.year === 2025 && r.month === 5));
+eq(yoyOf(gap, "all", 2026).slice(1, 3), [1200, 100], "기간 안의 빈 달은 지출이 없던 달 → 비교에 포함");

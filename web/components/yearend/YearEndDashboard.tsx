@@ -240,7 +240,13 @@ export default function YearEndDashboard({
   const pending = m.isCurrent ? "정산 전" : undefined;
   const noPay = !m.hasPayData;
   const ownerLabel = (id: string) => snapshot.owners.find((o) => o.id === id)?.label ?? id;
-  const exNote = (y: YoY) => (y.excluded.length ? `${y.excluded.map(ownerLabel).join("·")} 전년 없음` : undefined);
+  const exNote = (y: YoY) =>
+    [
+      y.excluded.length ? `${y.excluded.map(ownerLabel).join("·")} 전년 없음` : null,
+      y.partial?.length ? `${y.partial.map(ownerLabel).join("·")} 겹치는 달만 비교` : null,
+    ]
+      .filter(Boolean)
+      .join(" · ") || undefined;
 
   const yearMonths = MONTHS.map((mm) => `${m.year}-${String(mm).padStart(2, "0")}`);
   const trendTable = (s: { cur: Series12; prev: Series12 }) => [

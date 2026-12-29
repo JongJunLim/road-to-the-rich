@@ -2,10 +2,11 @@
 월간 반영 Job — ③ DEV → PRD 반영 + ④ 스냅샷 생성을 한 번에
 
 지금까지 BigQuery 콘솔에서 직접 실행하던 반영 SQL(INSERT ... WHERE NOT EXISTS message_id)을
-그대로 코드로 옮기고, 두 가지 안전장치를 더했습니다.
+그대로 코드로 옮기고, 세 가지 안전장치를 더했습니다.
 
   1) 트랜잭션: 4개 테이블 반영이 전부 성공하거나 전부 취소됨 (중간에 실패해도 PRD가 반쯤 채워지지 않음)
   2) 완료된 적재만 반영: DEV etl_run_log 에 기록된 message_id(= ETL이 끝까지 성공한 파일)만 PRD로 옮김
+  3) 같은 달 중복 차단: 같은 사람·같은 달 가계부가 다른 파일로 이미 있으면 아무것도 반영하지 않고 멈춤
 
 실행 (Cloud Run Job 환경변수)
   SNAPSHOT_GCS_URI  gs://<비공개버킷>/snapshot/latest.json   (필수)
@@ -75,6 +76,21 @@ def pending_counts(bq: bigquery.Client) -> dict[str, dict[str, int]]:
     return out
 
 
+def duplicate_months(bq: bigquery.Client) -> list[str]:
+    """이번에 반영할 가계부 중 다른 파일(수동 백필 포함)과 사람·달이 겹치는 것."""
+    sql = f"""
+    SELECT owner, ym FROM (
+      SELECT s.owner, FORMAT_DATE('%Y-%m', s.txn_date) AS ym, s.message_id, TRUE AS is_new {pending_filter("ledger_detail")}
+      UNION ALL
+      SELECT owner, FORMAT_DATE('%Y-%m', txn_date), message_id, FALSE FROM `{PRD}.prd_ledger_detail`
+    )
+    WHERE ym IS NOT NULL
+    GROUP BY owner, ym
+    HAVING LOGICAL_OR(is_new) AND COUNT(DISTINCT IFNULL(message_id, '')) > 1
+    ORDER BY owner, ym"""
+    return [f"{r['owner']} {r['ym']}" for r in bq.query(sql).result()]
+
+
 def promote_script() -> str:
     statements = []
     for table, cols in PROMOTE_TABLES:
@@ -97,6 +113,9 @@ def promote(bq: bigquery.Client, dry_run: bool) -> int:
     if total == 0:
         print("  ✓ 새로 반영할 데이터가 없습니다 (이미 반영됨).", file=sys.stderr)
         return 0
+    duplicates = duplicate_months(bq)
+    if duplicates:
+        raise RuntimeError(f"같은 달 가계부가 다른 파일로 이미 있습니다: {', '.join(duplicates)}. DEV 에서 잘못 올린 적재분을 정리한 뒤 다시 실행하세요.")
     if dry_run:
         print("  (dry-run) 실제 반영은 하지 않았습니다.", file=sys.stderr)
         return total

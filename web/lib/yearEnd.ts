@@ -26,6 +26,7 @@ export interface YoY {
   pct: number | null; // diff ÷ prev
   cutoff: number | null; // 비교한 마지막 달 (12 = 연간 전체)
   excluded: OwnerId[]; // 전년 데이터가 없어 비교에서 뺀 사람
+  partial?: OwnerId[]; // 두 해가 겹치는 일부 기간만 비교한 사람
 }
 
 export interface AnnualTotals extends Omit<YearEndAnnualRow, "year" | "owner"> {}
@@ -143,24 +144,34 @@ function makeYoY(
   return { value, prev, diff, pct, cutoff, excluded };
 }
 
-/** 월별 계열의 전년 동기 비교 — 전년 같은 기간에 데이터가 있는 사람끼리만 증감 계산 */
+/**
+ * 월별 계열의 전년 동기 비교 — 사람별로 두 해 데이터가 겹치는 기간(전년 첫 달 ~ 올해 마지막 달)만 증감 계산
+ * 그 기간 안의 빈 달은 거래가 없던 달이므로 0 으로 셈
+ */
 function ytd(cur: Map<OwnerId, Series12>, prev: Map<OwnerId, Series12>, isCurrent: boolean): YoY {
   const curTotal = totalSeries(cur);
   const prevTotal = totalSeries(prev);
   if (!hasAny(curTotal)) return makeYoY(null, hasAny(prevTotal) ? sumTo(prevTotal, 12) : null, null);
   const cutoff = isCurrent ? (lastMonthWithData(curTotal) ?? 12) : 12;
 
-  const comparable: OwnerId[] = [];
   const excluded: OwnerId[] = [];
+  const partial: OwnerId[] = [];
+  let cmpCur = 0;
+  let cmpPrev: number | null = null;
   for (const [o, series] of cur) {
     if (!hasAny(series, cutoff)) continue;
-    const p = prev.get(o);
-    (p && hasAny(p, cutoff) ? comparable : excluded).push(o);
+    const p = prev.get(o) ?? [];
+    const from = p.findIndex((v) => v !== null);
+    const to = Math.min(cutoff, lastMonthWithData(series)!);
+    if (from < 0 || from >= to) {
+      excluded.push(o);
+      continue;
+    }
+    if (from > 0 || to < cutoff) partial.push(o);
+    cmpCur += sumTo(series.slice(from), to - from);
+    cmpPrev = (cmpPrev ?? 0) + sumTo(p.slice(from), to - from);
   }
-  if (!comparable.length) return makeYoY(sumTo(curTotal, cutoff), null, cutoff, null, excluded);
-  const cmpCur = comparable.reduce((a, o) => a + sumTo(cur.get(o)!, cutoff), 0);
-  const cmpPrev = comparable.reduce((a, o) => a + sumTo(prev.get(o)!, cutoff), 0);
-  return makeYoY(sumTo(curTotal, cutoff), cmpPrev, cutoff, cmpCur, excluded);
+  return { ...makeYoY(sumTo(curTotal, cutoff), cmpPrev, cutoff, cmpCur, excluded), partial };
 }
 
 function annualTotals(s: Snapshot, owner: OwnerFilter, year: number): AnnualTotals | null {

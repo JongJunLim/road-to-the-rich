@@ -260,7 +260,12 @@ def cmd_test(_) -> None:
             return f"{f}\n{e}"
     with cf.ThreadPoolExecutor(max_workers=4) as ex:
         failed = [r for r in ex.map(one, files) if r]
-    print(f"테스트 {len(files) - len(failed)}/{len(files)} 통과")
+    try:
+        run([sys.executable, str(ROOT / "pipeline" / "test_publish.py")])
+    except Stop as e:
+        failed.append(f"pipeline/test_publish.py\n{e}")
+    total = len(files) + 1
+    print(f"테스트 {total - len(failed)}/{total} 통과")
     if failed:
         raise Stop("\n".join(failed))
     print("▶ next build", flush=True)
