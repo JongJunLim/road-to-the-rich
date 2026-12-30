@@ -5,7 +5,15 @@ description: rttr 저장소의 GitHub pull, 커밋, push, 버전 태그. "푸시
 
 # GitHub pull / commit / push
 
-`gh` 없이 `git` 만 쓴다(인증은 Git Credential Manager). 기본 브랜치 `main` 에 직접 커밋하는 저장소다.
+`gh` 없이 `git` 만 쓴다. 기본 브랜치 `main` 에 직접 커밋하는 저장소다.
+
+## 인증 (PC 에서 직접 · 원격 SSH 세션 공통)
+- pull 은 HTTPS(공개 저장소라 로그인 불필요), push 는 SSH Deploy key 를 쓴다. 두 환경 모두 `git push origin main` 그대로다.
+- 이 설정은 저장소가 아니라 PC 에 있다: `~/.ssh/config` 의 `github-rttr`, 키 `~/.ssh/id_ed25519_rttr`, `remote.origin.pushurl`.
+- push 주소를 HTTPS 로 되돌리지 않는다. SSH 세션에서는 Windows 자격 증명 관리자를 열 수 없어 push 가 실패한다.
+- 인증 오류가 나면 `ssh -T github-rttr` 와 `git remote get-url --push origin` 을 확인하고 사용자에게 알린다.
+- 다른 컴퓨터에서 push 하려면 그 컴퓨터에서 키를 새로 만들고, 사용자가 GitHub Deploy keys 에 쓰기 권한으로 등록한다.
+  비밀키는 복사하거나 열어 보거나 커밋하지 않는다.
 
 ## Pull
 `git status` 확인 → `git pull --ff-only`. 갈라졌거나 로컬 변경과 겹치면 멈추고 사용자에게 묻는다.
