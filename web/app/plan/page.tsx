@@ -5,7 +5,7 @@ import { guardedAuthPage, Problem } from "@/lib/guard";
 import { planWritable, readPlan } from "@/lib/planStore";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Monthly Plan · Road To The Rich" };
+export const metadata: Metadata = { title: "Budget · Road To The Rich" };
 
 /** 화면 3 — Monthly Plan (월 고정 수입 · 저축 · 지출 계획표, 웹앱에서 직접 수정) */
 export default async function PlanPage() {

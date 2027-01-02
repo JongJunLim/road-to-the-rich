@@ -13,6 +13,7 @@ interface Props {
   note?: string | null;
   selectedKey?: string | null; // Drill down 으로 선택된 행
   onPick?: (line: TopLine) => void; // 행을 누르면 Drill down (다시 누르면 해제는 부모가 판단)
+  dates?: Map<string, string[]>; // 항목별 결제일 (최근 먼저) — level="item" 에서만 사용
   scopeChip?: React.ReactNode; // 표 위 범위 안내 (예: 식비 안에서)
 }
 
@@ -40,8 +41,21 @@ function Diff({ c }: { c: Compare | null }) {
   );
 }
 
+const shortDate = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+
+/** 결제일자 — 가장 최근 날짜 + 나머지 일수, 전체 날짜는 툴팁 */
+function PaidDates({ dates }: { dates?: string[] }) {
+  if (!dates?.length) return <span className="text-ink-3">–</span>;
+  return (
+    <span title={dates.map(shortDate).join(", ")}>
+      {shortDate(dates[0])}
+      {dates.length > 1 && <span className="ml-1 text-[10.5px] text-ink-3">외 {dates.length - 1}일</span>}
+    </span>
+  );
+}
+
 /** Top 지출 표 — 지출 큰 순, 상위 N개, 약 10행 높이 후 세로 스크롤 */
-export default function TopTable({ level, title, subtitle, model, n, onN, note, selectedKey, onPick, scopeChip }: Props) {
+export default function TopTable({ level, title, subtitle, model, n, onN, note, selectedKey, onPick, dates, scopeChip }: Props) {
   const withCompare = level !== "item";
   const maxN = Math.max(1, model.count);
   const maxAmount = Math.max(1, ...model.lines.map((l) => l.amount));
@@ -90,6 +104,7 @@ export default function TopTable({ level, title, subtitle, model, n, onN, note, 
                 {level === "item" && (
                   <>
                     <th className="px-2 py-2 text-left font-semibold">항목</th>
+                    <th className="whitespace-nowrap px-2 py-2 text-left font-medium">결제일자</th>
                     <th className="px-2 py-2 text-left font-medium">대분류</th>
                     <th className="px-2 py-2 text-left font-medium">중분류</th>
                   </>
@@ -123,6 +138,11 @@ export default function TopTable({ level, title, subtitle, model, n, onN, note, 
                     <td className="max-w-[160px] truncate px-2 py-1.5 text-left font-medium" title={name}>
                       {name}
                     </td>
+                    {level === "item" && (
+                      <td className="whitespace-nowrap px-2 py-1.5 text-left text-ink-2">
+                        <PaidDates dates={dates?.get(l.key)} />
+                      </td>
+                    )}
                     {level !== "main" && (
                       <td className="max-w-[90px] truncate px-2 py-1.5 text-left text-ink-2" title={l.main}>
                         {l.main}

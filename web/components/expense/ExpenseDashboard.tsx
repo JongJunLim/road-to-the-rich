@@ -11,6 +11,7 @@ import {
   expenseMonths,
   expenseRows,
   expenseTrend,
+  itemDates,
   keyOf,
   mainOptions,
   monthTotal,
@@ -177,6 +178,7 @@ export default function ExpenseDashboard({
     () => topTable(rows, ym, owner, "item", topN.item, { main: drillMain, sub: drillSub }),
     [rows, ym, owner, topN.item, drillMain, drillSub],
   );
+  const tItemDates = useMemo(() => itemDates(dailyItems, ym, owner), [dailyItems, ym, owner]);
   const setN = (lv: ExpenseLevel) => (n: number) => setTopN((s) => ({ ...s, [lv]: n }));
   const cmpNote = (t: typeof tMain) =>
     [
@@ -229,7 +231,7 @@ export default function ExpenseDashboard({
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">Expense Analysis</h1>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">Expense</h1>
             {mode === "demo" && (
               <span className="rounded-full border border-line px-2 py-0.5 text-[11px] font-semibold text-ink-3">DEMO</span>
             )}
@@ -649,6 +651,7 @@ export default function ExpenseDashboard({
           model={tItem}
           n={topN.item}
           onN={setN("item")}
+          dates={tItemDates}
           scopeChip={
             drillMain ? (
               <>

@@ -57,7 +57,7 @@ const STAGES: Stage[] = [
     name: "추출",
     nodes: [
       { icon: "🍱", title: "스냅샷 latest.json", tech: "GCS 비공개 버킷 · 월별 합계만", analogy: "포장된 도시락 · .hyper 추출", tone: "store" },
-      { icon: "📝", title: "계획표 plan.json", tech: "GCS monthly_plan · 버전 관리", analogy: "화이트보드 · Monthly Plan 화면", manual: "웹에서 편집", tone: "store" },
+      { icon: "📝", title: "계획표 plan.json", tech: "GCS monthly_plan · 버전 관리", analogy: "화이트보드 · Budget 화면", manual: "웹에서 편집", tone: "store" },
     ],
   },
   {

@@ -8,7 +8,7 @@
  *  - 비교 달에 없던 분류·항목은 '신규'
  *  - 중분류·항목은 이름이 같아도 상위 분류가 다르면 다른 행 (예: 식비>기타 ≠ 생활>기타)
  */
-import type { ExpenseItemRow, OwnerFilter, OwnerId, Snapshot } from "./schema";
+import type { ExpenseDailyRow, ExpenseItemRow, OwnerFilter, OwnerId, Snapshot } from "./schema";
 import { shiftMonth } from "./metrics";
 
 export type ExpenseLevel = "main" | "sub" | "item";
@@ -245,6 +245,23 @@ export function topTable(
     excludedMom: mom.common.size ? mom.excluded : [],
     excludedYoy: yoy.common.size ? yoy.excluded : [],
   };
+}
+
+/**
+ * 항목별 결제일 (그 달, 최근 날짜 먼저) — 키는 keyOf(r, "item") 로 Top 항목 표의 행과 같음
+ * - 환불만 있는 날은 결제일이 아니므로 제외. 그 달에 환불만 있는 항목은 환불일을 돌려줌
+ * - expense_daily 가 시작되는 2025-02 이전 달은 비어 있음
+ */
+export function itemDates(daily: ExpenseDailyRow[], ym: string, owner: OwnerFilter): Map<string, string[]> {
+  const paid = new Map<string, Set<string>>();
+  const refunded = new Map<string, Set<string>>();
+  for (const r of daily) {
+    if (!r.date.startsWith(ym) || (owner !== "all" && r.owner !== owner)) continue;
+    const acc = r.amount > 0 ? paid : refunded;
+    const key = keyOf(r, "item");
+    acc.set(key, (acc.get(key) ?? new Set()).add(r.date));
+  }
+  return new Map([...refunded, ...paid].map(([k, dates]) => [k, [...dates].sort().reverse()]));
 }
 
 /** 월 합계의 전월·전년 동월 비교 (같은 사람끼리) */

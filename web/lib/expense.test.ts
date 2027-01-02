@@ -1,7 +1,7 @@
 // 실행: npm test — Expense Analysis 계산 규칙 회귀 테스트 (합성 숫자)
 import assert from "node:assert/strict";
-import { changeBreakdown, composition, expenseHeatmap, expenseTrend, mainOptions, monthTotal, spendAlerts, topTable, totalCompare } from "./expense";
-import type { ExpenseItemRow } from "./schema";
+import { changeBreakdown, composition, expenseHeatmap, expenseTrend, itemDates, keyOf, mainOptions, monthTotal, spendAlerts, topTable, totalCompare } from "./expense";
+import type { ExpenseDailyRow, ExpenseItemRow } from "./schema";
 
 let passed = 0;
 function test(name: string, fn: () => void) {
@@ -85,6 +85,26 @@ test("Top 항목: 상위 n개 자르기, 비교 없음", () => {
   assert.equal(t.lines[0].amount, 800);
   assert.equal(t.lines[0].mom, null);
   assert.equal(t.count, 4);
+});
+
+test("항목 결제일: 최근 먼저 · 중복 날짜 합침 · 환불일 제외 · 사람/월 필터", () => {
+  const d = (date: string, owner: "bbang" | "bbyak", item: string, amount: number): ExpenseDailyRow => ({
+    date, owner, main: "식비", sub: "외식", item, amount,
+  });
+  const daily = [
+    d("2026-09-30", "bbang", "국밥집", 10),
+    d("2026-10-03", "bbang", "국밥집", 10),
+    d("2026-10-12", "bbyak", "국밥집", 10),
+    d("2026-10-12", "bbang", "국밥집", 10),
+    d("2026-10-20", "bbang", "국밥집", -5), // 환불일은 결제일이 아님
+    d("2026-10-21", "bbang", "반품", -30), // 환불만 있는 항목은 환불일
+  ];
+  const key = (item: string) => keyOf({ main: "식비", sub: "외식", item }, "item");
+  const all = itemDates(daily, "2026-10", "all");
+  assert.deepEqual(all.get(key("국밥집")), ["2026-10-12", "2026-10-03"]);
+  assert.deepEqual(all.get(key("반품")), ["2026-10-21"]);
+  assert.deepEqual(itemDates(daily, "2026-10", "bbyak").get(key("국밥집")), ["2026-10-12"]);
+  assert.equal(itemDates(daily, "2024-12", "all").size, 0);
 });
 
 test("비교 대상 사람이 아예 없으면 null (또용만 선택, 전월 없음)", () => {

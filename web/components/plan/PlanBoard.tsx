@@ -216,7 +216,7 @@ export default function PlanBoard({
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">Monthly Plan</h1>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-[28px]">Budget</h1>
             {mode === "demo" && (
               <span className="rounded-full border border-line px-2 py-0.5 text-[11px] font-semibold text-ink-3">DEMO</span>
             )}

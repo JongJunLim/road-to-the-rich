@@ -70,7 +70,7 @@ export function dataStatus(s: Snapshot): StatusRow[] {
     {
       key: "expense_item",
       label: "지출 (항목별)",
-      screen: "Expense Analysis",
+      screen: "Expense",
       latest: maxOf((s.expense_item ?? []).map(ym)),
       starts: startsBy(s.expense_item ?? [], ym),
       note: "2025-01 이전은 월 합계만",
@@ -78,14 +78,14 @@ export function dataStatus(s: Snapshot): StatusRow[] {
     {
       key: "pay_slip",
       label: "급여명세서",
-      screen: "Year End Tax Settlement",
+      screen: "Tax Settlement",
       latest: maxOf(pay.map((r) => `${r.year}-${String(r.month).padStart(2, "0")}`)),
       starts: startsBy(pay, (r) => `${r.year}-${String(r.month).padStart(2, "0")}`),
     },
     {
       key: "withholding",
       label: "원천징수영수증",
-      screen: "Year End Tax Settlement",
+      screen: "Tax Settlement",
       latest: maxOf((s.year_end_annual ?? []).map((r) => String(r.year))),
       starts: startsBy(s.year_end_annual ?? [], (r) => String(r.year)),
       note: "연 1회 (연말정산 후 2~3월)",
@@ -231,7 +231,7 @@ export function qualityChecks(s: Snapshot, today: string, demo = false): Quality
   const missing = (
     [
       ["investment_product", "Investment 종목별"],
-      ["expense_item", "Expense Analysis 항목별 지출"],
+      ["expense_item", "Expense 항목별 지출"],
       ["payment_method", "Data Guide 결제수단"],
       ["asset_class", "Road To The Rich 자산 구성"],
     ] as const
@@ -292,7 +292,7 @@ export function qualityChecks(s: Snapshot, today: string, demo = false): Quality
             key: "refund",
             level: "info",
             title: `${Number(last.slice(5))}월 환불이 구매보다 큰 항목 ${negative.length}개`,
-            detail: "지난달 산 물건을 이번 달에 환불한 경우예요. Expense Analysis 표에 음수(−)로 보여요.",
+            detail: "지난달 산 물건을 이번 달에 환불한 경우예요. Expense 표에 음수(−)로 보여요.",
           }
         : { key: "refund", level: "ok", title: "환불로 음수가 된 항목이 없어요", detail: `${Number(last.slice(5))}월 기준` },
     );

@@ -16,7 +16,7 @@ if (!existsSync(".env.local")) {
 }
 
 if (!/^EDITOR_EMAILS=.+/m.test(readFileSync(".env.local", "utf-8"))) {
-  console.warn("⚠️  .env.local 에 EDITOR_EMAILS 가 없어 화면 3(Monthly Plan)은 보기 전용으로 열립니다.\n");
+  console.warn("⚠️  .env.local 에 EDITOR_EMAILS 가 없어 화면 3(Budget)은 보기 전용으로 열립니다.\n");
 }
 
 // 회사망처럼 HTTPS 를 중간에서 검사하는 환경에서는 Node 가 회사 인증서를 몰라

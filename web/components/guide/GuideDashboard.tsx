@@ -57,7 +57,7 @@ const DEFINITIONS: { screen: string; items: [string, string][] }[] = [
     ],
   },
   {
-    screen: "Year End Tax Settlement",
+    screen: "Tax Settlement",
     items: [
       ["Gross Salary", "급여명세서 지급 합계, 귀속연도 기준 (1월 성과급은 전년 12월)."],
       ["Net Salary", "가계부 수입 중 급여·상여금."],
@@ -74,7 +74,7 @@ const DEFINITIONS: { screen: string; items: [string, string][] }[] = [
     ],
   },
   {
-    screen: "Expense Analysis",
+    screen: "Expense",
     items: [
       ["점검 포인트", "직전 6개월 월평균보다 +50% 이상 & 5만 원 이상 늘어난 중분류·항목."],
       ["증감 분해", "전월 → 대분류별 증감 → 이번 달."],
@@ -82,7 +82,7 @@ const DEFINITIONS: { screen: string; items: [string, string][] }[] = [
     ],
   },
   {
-    screen: "Monthly Plan",
+    screen: "Budget",
     items: [
       ["남는 금액", "수익 − (저축 + 지출). 편집은 편집자만, 저장 전 버전은 보관돼 복구 가능."],
     ],

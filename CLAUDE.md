@@ -11,10 +11,10 @@
 | 경로 | 화면 | 주요 내용 |
 |---|---|---|
 | `/` | Road To The Rich | 이번 달 요약 3문장, 순자산 KPI, 자산 구성 도넛, 순자산 변동 폭포, 자산·투자·가계부 추이 (v2.5) |
-| `/year-end` | Year End Tax Settlement | 급여·실수령·세금·카드 KPI, Tax 영역, 연말정산 가이드 ON/OFF 5탭 (v2.6), 연봉·인센티브 히스토리 (v2.7) |
+| `/year-end` | Tax Settlement | 급여·실수령·세금·카드 KPI, Tax 영역, 연말정산 가이드 ON/OFF 5탭 (v2.6), 연봉·인센티브 히스토리 (v2.7) |
 | `/investment` | Investment | 종목별 원금·평가금·수익률, 변동 분해, 트리맵, 표 |
-| `/expense` | Expense Analysis | 지출 Drill down, 증감 분해, 히트맵, Top 표, 일별 달력 (v2.4) |
-| `/plan` | Monthly Plan | 월 고정 수지 계획표 — 웹에서 직접 편집, GCS `plan.json` 읽기/쓰기 (편집자만) |
+| `/expense` | Expense | 지출 Drill down, 증감 분해, 히트맵, Top 표, 일별 달력 (v2.4) |
+| `/plan` | Budget | 월 고정 수지 계획표 — 웹에서 직접 편집, GCS `plan.json` 읽기/쓰기 (편집자만) |
 | `/guide` | Data Guide | 데이터 상태, 결제수단 매핑(Unmapped 경고), 품질 체크 |
 
 - 두 버전: 운영 `rttr-web`(Google 로그인 필수, 실데이터) / 공개 데모 `rttr-demo`(로그인 없음, 합성 데이터).

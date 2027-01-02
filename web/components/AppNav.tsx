@@ -5,10 +5,10 @@ import { usePathname } from "next/navigation";
 
 const TABS = [
   { href: "/", label: "Road To The Rich", short: "자산·가계부" },
-  { href: "/year-end", label: "Year End Tax Settlement", short: "연말정산" },
+  { href: "/year-end", label: "Tax Settlement", short: "연말정산" },
   { href: "/investment", label: "Investment", short: "투자" },
-  { href: "/expense", label: "Expense Analysis", short: "지출" },
-  { href: "/plan", label: "Monthly Plan", short: "고정 수지" },
+  { href: "/expense", label: "Expense", short: "지출" },
+  { href: "/plan", label: "Budget", short: "고정 수지" },
   { href: "/guide", label: "Data Guide", short: "가이드" },
 ];
 
